@@ -43,3 +43,55 @@ Border and size Shorts reach 48M, 14M, 13M and 9.1M views. Some channels in this
 **Second channel later:** "How was it built / how it works" (the JackThinkerz model, with a steady ~50K median) or inside-the-body explainers (small channels breaking out, but health topics carry fact and policy risk).
 
 **Avoid:** alternate-history and money Shorts (weak on Shorts), animal facts (real footage wins), and border topics that are politically disputed (Kashmir, Taiwan and similar: comment wars and possible restrictions).
+
+---
+
+# Part 2: emotional-connection niches (Dec 1, 2026)
+
+Same method: 14 emotional niches, 2 YouTube searches each.
+
+| Niche | Median views | Shorts median | Long median | Notes |
+|---|---|---|---|---|
+| Life-lesson animated short films | 11.6M | – | 11.6M | Classic CGI films (Pip 558M, The Bread 101M): studio quality |
+| Sad / wholesome animated stories | 6.3M | 910K | 19.2M | Many top hits are **movie edits** (Inside Out 2, Ne Zha): copyrighted, not an option |
+| **Kindness / karma stories** | **2.67M** | (short videos, ≤1 min) | – | Original animation channels: Onion Stories (61.5M), ONE MAN (115M) |
+| Love & relationship stories | 1.45M | 812K | 3.95M | Mostly anime edits and memes |
+| Underdog / motivational stories | 389K | – | 389K | **Day One Films** (see below) |
+| Mental health / anxiety | 353K | 169K | 775K | Sensitive topic, advertiser-unfriendly |
+| Childhood nostalgia | 341K | 181K | 452K | Often India-specific, low RPM |
+| Relatable life animations | 226K | 226K | – | Artist-driven humour, hard to automate |
+| School & teacher stories | 60K | | | |
+| Animal rescue, pet loss, parents, grandparents, true inspiring stories | 1K–6K | | | Weak in search |
+
+## Breakout channels
+| Channel | Joined | Subscribers | Videos | Latest Shorts | Format |
+|---|---|---|---|---|---|
+| Onion Stories (@just-creeper) | Aug 2023 | 5.59M | 355 | median **432K**, 13 of 48 over 1M | 1-minute animated kindness / life stories |
+| Packy Films (@packyfilm) | 2017 | 4.08M | 245 | median **1.85M**, 39 of 48 over 1M | Animation memes (kindness, cute) |
+| Max Design Pro | 2020 | 280K | 629 | median 199K | Sad cartoon stories |
+| **Day One Films** (@dayonefilmsofficial) | **Sep 27, 2026** | **115K** | 29 | 2.2M Short; long film "DISCIPLINE" 6.7M in 2 months | Animated motivational short films |
+
+## Recommendation for niche 2: "Kindness and life-lesson stories"
+Animated original stories where kindness, sacrifice or discipline pays off, with a twist at the end.
+- **Shorts (45–60 s):** the Onion Stories model, a median of about 432K per Short.
+- **Long (5–12 min):** the Day One Films model, animated life-lesson films. A new channel reached 115K subscribers in 2 months.
+- **Tools:** rossark-motion (character acting), lemo-opuscar styles (`watercolor`, `ink-wash`, `crayon-world`, `papercut-red`, `shadow-puppet`), huashu-motion (writes the emotional score), earshot (SFX), Kokoro narration (optional; many top stories are music only). take-one + Higgsfield if we want more polished characters (credits).
+- **Harder than maps:** characters need faces and acting, so expect more fix rounds per video.
+- **Risks:**
+  - Cute cartoon stories can be classed **"made for kids"**, which removes personalized ads and comments and cuts revenue. Keep the tone and themes aimed at teens and adults.
+  - No movie edits (copyright).
+  - Avoid mental-health advice (sensitive; extra AI scrutiny).
+  - Every story must be original, not a reskin, because of the inauthentic-content rule.
+
+## Comparing the two niches
+| | History on a map | Kindness & life-lesson stories |
+|---|---|---|
+| Emotional pull | Curiosity | **Strong (tears, warmth, sharing)** |
+| View ceiling | High (1.85M median for the top new channel) | **Higher** (432K–1.85M medians; 60–115M top Shorts) |
+| Pay per view (RPM) | Low–medium (education skews to richer countries) | Low (broad global audience; made-for-kids risk) |
+| Long-form fit | Good (compilations, deep dives) | **Very good** (short films) |
+| Production with our tools | **Easiest** (maps, timelines) | Harder (characters, acting) |
+| Policy risk | Disputed borders | Made-for-kids classification, originality |
+
+## Upload plan (per channel)
+2 Shorts a day + 1 long video every 2 days. For both channels that's 4 Shorts plus 1 long per day: about 5 uploads × 1,600 = 8,000 of the 10,000 daily API units on one Google Cloud project. It fits; a second project gives headroom.

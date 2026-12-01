@@ -122,6 +122,46 @@
       "skills": []
     },
     {
+      "name": "youtube-niche-finder",
+      "url": "https://github.com/pandich93/youtube-niche-finder",
+      "commit": "bde0dc52916d32ad0f7411b745e00e3dd411e03a",
+      "license": "MIT",
+      "role": "RESEARCH: self-hosted niche scoring 0-100 (demand trend, supply, newcomers breaking out, RPM, templated channels, policy signals), outlier videos, side-by-side niche comparison. Needs a free YouTube API key.",
+      "skills": []
+    },
+    {
+      "name": "youtube-outlier-finder",
+      "url": "https://github.com/slaavass/youtube-outlier-finder",
+      "commit": "73b3fd714f028da8e4a9139a97f87eb5c16b5268",
+      "license": "MIT",
+      "role": "RESEARCH: finds small, young Shorts channels whose median views far exceed their subscribers (the WorldJike pattern). Needs a free YouTube API key.",
+      "skills": []
+    },
+    {
+      "name": "ytb-research-skills",
+      "url": "https://github.com/Mohcen56/ytb-research-skills",
+      "commit": "42a032db9c49612929e79a17aabdf111e2607e30",
+      "license": "MIT",
+      "role": "RESEARCH: daily competitor outliers, the video where a channel blew up, hook rubric from winners, frame-by-frame video breakdowns. Needs a free YouTube API key.",
+      "skills": [".claude/skills/outlier-pulse", ".claude/skills/breakout-detector", ".claude/skills/channel-analysis", ".claude/skills/hook-machine", ".claude/skills/video-breakdown", ".claude/skills/study"]
+    },
+    {
+      "name": "youtube-scout",
+      "url": "https://github.com/AgriciDaniel/youtube-scout",
+      "commit": "8edb2b66cb2da969d54ece257d0a81047f5f8c8e",
+      "license": "MIT",
+      "role": "RESEARCH: one topic in, a ranked spreadsheet out: breakout ratio, views per day, top comments, hook lines, most-replayed moments. Needs a free YouTube API key.",
+      "skills": ["."]
+    },
+    {
+      "name": "tubelab-research-skills",
+      "url": "https://github.com/TubeLabHQ/youtube-research-skills",
+      "commit": "a8a674681e5297ce700ba9393e11cff451f2768a",
+      "license": "MIT (skills); data needs a TubeLab account (paid credits)",
+      "role": "RESEARCH (optional, paid): niche finder, validator, niche bending, channel risk audit, revenue. Skills not linked until a TubeLab account is connected.",
+      "skills": []
+    },
+    {
       "name": "mcp-for-blender",
       "url": "https://github.com/ahujasid/mcp-for-blender",
       "commit": "76da658ff1de1aa11549df8dcd4975b192b15a30",
