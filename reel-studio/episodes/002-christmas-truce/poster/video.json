@@ -1,0 +1,44 @@
+{
+  "title": "The night enemies stopped the war",
+  "theme": "midnight",
+  "size": "shorts",
+  "voice": "af_heart",
+  "pace": 1.0,
+  "music": true,
+  "captions": "bold",
+  "cover": "hook@0.6",
+  "defaults": "0.6",
+  "brand": {
+    "background": "#F1E8D2",
+    "accent": "#C8463A"
+  },
+  "watermark": false,
+  "fonts": [
+    {
+      "family": "IM Fell English SC",
+      "src": "assets/fonts/im-fell-english-sc-latin-400-normal.woff2",
+      "weight": 400
+    },
+    {
+      "family": "IM Fell English",
+      "src": "assets/fonts/im-fell-english-latin-400-italic.woff2",
+      "weight": 400,
+      "style": "italic"
+    },
+    {
+      "family": "Lilita One",
+      "src": "assets/fonts/lilita-one-latin-400-normal.woff2",
+      "weight": 400
+    },
+    {
+      "family": "Old Standard TT",
+      "src": "assets/fonts/old-standard-tt-latin-700-normal.woff2",
+      "weight": 700
+    }
+  ],
+  "heard": {
+    "happened": [
+      "happens"
+    ]
+  }
+}
