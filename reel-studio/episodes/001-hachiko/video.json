@@ -1,0 +1,26 @@
+{
+  "title": "The dog who waited 9 years",
+  "theme": "midnight",
+  "size": "shorts",
+  "voice": "af_heart",
+  "pace": 1.0,
+  "music": true,
+  "captions": "bold",
+  "transition": "push",
+  "cover": "hook@0.6",
+  "defaults": "0.6",
+  "brand": {
+    "background": "#0e1424",
+    "accent": "#f2a541"
+  },
+  "watermark": false,
+  "heard": {
+    "Hachik\u014d": [
+      "Hatcheko",
+      "Hatchikko"
+    ],
+    "\u014cdate": [
+      "Date"
+    ]
+  }
+}

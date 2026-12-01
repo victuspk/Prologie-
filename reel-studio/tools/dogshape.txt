@@ -1,0 +1,12 @@
+p.ellipse(34,80,21,19,0,0,Math.PI*2);
+p.moveTo(16,84); p.quadraticCurveTo(18,62,38,54); p.quadraticCurveTo(48,48,54,40); p.lineTo(68,46); p.quadraticCurveTo(70,58,66,72); p.lineTo(40,80); p.closePath();
+p.ellipse(62,60,9,14,-0.15,0,Math.PI*2);
+p.rect(57,68,9,31); p.rect(49.5,72,7,27);
+p.moveTo(53,44); p.lineTo(57,30); p.lineTo(70,31); p.lineTo(68,50); p.closePath();
+p.ellipse(64,29,12.5,11,0,0,Math.PI*2);
+p.ellipse(78,33,10.5,6.2,0.08,0,Math.PI*2);
+p.moveTo(90,32); p.arc(88,32,2.8,0,Math.PI*2);
+p.moveTo(55,24); p.lineTo(58.5,13); p.lineTo(63.5,21); p.closePath();
+p.moveTo(62,21); p.lineTo(66.5,12); p.lineTo(71,23); p.closePath();
+p.ellipse(62,99,7,2.2,0,0,Math.PI*2);
+p.ellipse(30,98.5,11,2.6,0,0,Math.PI*2);
