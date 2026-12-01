@@ -1,0 +1,139 @@
+{
+  "_about": "Every repo from the two video-editing videos, plus the BitsLogic pipeline. install.mjs clones each one at the pinned commit into reel-studio/vendor/ and links its skills into .claude/skills/. 'role' says where it fits in our animated-Shorts pipeline.",
+  "repos": [
+    {
+      "name": "bitslogic-pipeline",
+      "url": "https://github.com/Amanshakya-code/BitsLogicReelAutomation",
+      "commit": "527aa096321052744874ef68929b0224d0773f08",
+      "license": "NONE (no licence file: personal use only, do not republish)",
+      "role": "manager: research, script, fact check, approval, publish, replies, analytics",
+      "skills": []
+    },
+    {
+      "name": "explainroo",
+      "url": "https://github.com/vincentsch/explainroo",
+      "commit": "5dbd3af80c278d3646afd0da0a4e524032cf52d8",
+      "license": "MIT",
+      "role": "video engine: Kokoro voice, Whisper word timing, scenes on words, 9:16, render, check",
+      "skills": ["skills/explainroo"]
+    },
+    {
+      "name": "video-director",
+      "url": "https://github.com/win4r/video-director",
+      "commit": "4ea7a14f5ef164587c39447387d270cd56a5c88b",
+      "license": "MIT",
+      "role": "director rules + QA scripts (timeline check, render check: hook size, black frames, loop seam, loudness)",
+      "skills": ["video-director"]
+    },
+    {
+      "name": "earshot",
+      "url": "https://github.com/Leonxlnx/earshot",
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "license": "MIT",
+      "role": "sound effects (922 designs, rendered by code) + listening check",
+      "skills": ["skills/earshot", "skills/real-sound"]
+    },
+    {
+      "name": "rossark-motion",
+      "url": "https://github.com/rossark0/rossark-motion-skill",
+      "commit": "9b20964e32f07f8ac7e2948cd175746fa4a7712f",
+      "license": "MIT",
+      "role": "character acting rules: breathing, blinking, follow-through, no frozen poses",
+      "skills": ["."]
+    },
+    {
+      "name": "lemo-opuscar",
+      "url": "https://github.com/lemomo-ai/lemo-opuscar",
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "license": "Mixed: docs and STYLE.md are CC BY-NC 4.0 (NON-COMMERCIAL). Check before using on a monetized channel.",
+      "role": "99 film styles (comic-history, dark-documentary, map-explainer, papercut, ukiyoe, newsreel ...)",
+      "skills": ["plugin/skills/lemo-opuscar"]
+    },
+    {
+      "name": "take-one",
+      "url": "https://github.com/talsiach/take-one",
+      "commit": "38eb9030c88d14c12360889cd8317f8ffb81e9ab",
+      "license": "MIT",
+      "role": "one line to finished film with a separate reviewer; can drive Higgsfield for realistic shots and ElevenLabs voices",
+      "skills": ["."]
+    },
+    {
+      "name": "huashu-motion",
+      "url": "https://github.com/alchaincyf/huashu-motion",
+      "commit": "f4f38bfe295a3f768753857be9236cc3277c7dad",
+      "license": "MIT",
+      "role": "writes music first and cuts to the beat; click-on-frame editor",
+      "skills": ["skills/huashu-motion"]
+    },
+    {
+      "name": "video-shotcraft",
+      "url": "https://github.com/Vincentwei1021/video-shotcraft",
+      "commit": "28c4648da7ad101cfdce7dd0576d646dca8dc439",
+      "license": "Apache-2.0",
+      "role": "150 tuned Remotion shot recipes, beat cutting, sound design, CapCut export",
+      "skills": ["."]
+    },
+    {
+      "name": "reanimate",
+      "url": "https://github.com/NiazMorshed2007/reanimate",
+      "commit": "3f7a55a2986a84ca2173e86ee9127eefe31d046d",
+      "license": "MIT",
+      "role": "copy a motion you like from a video/GIF and match it frame by frame (needs Bun)",
+      "skills": ["skills/reanimate"]
+    },
+    {
+      "name": "pixelfx",
+      "url": "https://github.com/patch-gg/pixelfx",
+      "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+      "license": "MIT",
+      "role": "244 pixel-art effects (fire, explosions, weather, magic) for a pixel-art style",
+      "skills": ["skills/pixelfx"]
+    },
+    {
+      "name": "argo",
+      "url": "https://github.com/shreyaskarnik/argo",
+      "commit": "5f715496522c4e682f4dc4aeffae5528e866ad5e",
+      "license": "MIT",
+      "role": "app demo recordings with voiceover (not for history Shorts)",
+      "skills": ["skills/argo-guide"]
+    },
+    {
+      "name": "claude-animation-base",
+      "url": "https://github.com/JohnHeibel/ClaudeAnimationBase",
+      "commit": "0ac8bf2b31942376cb6b8c4074715595d512acd2",
+      "license": "MIT",
+      "role": "p5.js hand-painted character starter + ANIMATION_GUIDE.md; reuse the workflow, replace the Clawd mascot (Anthropic's) with our own character",
+      "skills": []
+    },
+    {
+      "name": "awesome-opus5-5-videos",
+      "url": "https://github.com/yihui-dev/awesome-opus5-5-videos",
+      "commit": "92aee2f586ac0715cb3cbcb6384834f98a33383d",
+      "license": "MIT (list); each prompt belongs to its creator",
+      "role": "703 prompts of viral code-made videos: reference for scene prompts",
+      "skills": []
+    },
+    {
+      "name": "opus-video-prompts",
+      "url": "https://github.com/joeseesun/opus-video-prompts",
+      "commit": "7977c807781d4ba7c235247b8899a72575a30d00",
+      "license": "NONE (no licence file): read for reference only",
+      "role": "18 full prompts incl. a line-art history recap; reference",
+      "skills": []
+    },
+    {
+      "name": "mcp-for-blender",
+      "url": "https://github.com/ahujasid/mcp-for-blender",
+      "commit": "76da658ff1de1aa11549df8dcd4975b192b15a30",
+      "license": "GPL-3.0",
+      "role": "Claude controls Blender for real 3D scenes. Needs Blender installed (your machine/GPU), not this container.",
+      "skills": []
+    }
+  ],
+  "libraries": [
+    { "name": "three.js", "url": "https://github.com/mrdoob/three.js", "install": "npm i three", "license": "MIT", "role": "3D scenes in the browser renderer" },
+    { "name": "react-three-rapier", "url": "https://github.com/pmndrs/react-three-rapier", "install": "npm i @react-three/rapier", "license": "MIT", "role": "physics (falling, collisions) for React Three Fiber scenes" },
+    { "name": "react-postprocessing", "url": "https://github.com/pmndrs/react-postprocessing", "install": "npm i @react-three/postprocessing", "license": "MIT", "role": "glow, bloom, film grain, depth of field" },
+    { "name": "librosa", "url": "https://github.com/librosa/librosa", "install": "pip install librosa", "license": "ISC", "role": "find beats in the music so cuts land on them" }
+  ]
+}
