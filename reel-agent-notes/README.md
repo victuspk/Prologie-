@@ -76,3 +76,20 @@ Source: https://www.youtube.com/watch?v=oTWUyW_bR-g (Nov 2, 2026, ~167K views). 
 | https://github.com/rossark0/rossark-motion-skill | Animates mascots/logos | Not needed |
 Plan: agent 7 -> explainroo (script.md + scenes.js -> MP4); agent 8 -> explainroo check + video-director qa_video.py.
 Network: this session now uses a personal environment "Prologie- (YouTube access)" that allows youtube.com.
+
+## Second video: "These Free GitHub Repos Make Claude a Pro Video Editor"
+Source: https://www.youtube.com/watch?v=rIkghx2WIoY (Make First Million - Badar Munir, Nov 14, 2026, ~82K views). Read from the description only.
+These are style/effects add-ons for motion graphics, not complete video engines:
+| Repo | What it does | Fit for us |
+|---|---|---|
+| https://github.com/lemomo-ai/lemo-opuscar | 99 film styles | Maybe later: more looks for the Style agent |
+| https://github.com/Vincentwei1021/video-shotcraft | Launch-video shot patterns | Maybe later |
+| https://github.com/librosa/librosa | Beat detection (Python) | Maybe later: cut scenes to the music beat |
+| https://github.com/patch-gg/pixelfx | 244 pixel-art effects | Optional |
+| https://github.com/mrdoob/three.js | 3D on the web | Optional (explainroo/video-director can use it) |
+| https://github.com/pmndrs/react-three-rapier | Physics for React Three Fiber | Not needed |
+| https://github.com/pmndrs/react-postprocessing | Glow and filters | Optional |
+| https://github.com/ahujasid/mcp-for-blender | Claude controls Blender | Not for this container (needs Blender) |
+| https://github.com/JohnHeibel/ClaudeAnimationBase | Hand-painted Claude mascot (Clawd) | Not needed; uses Anthropic's mascot |
+| https://github.com/yihui-dev/awesome-opus5-5-videos, https://github.com/joeseesun/opus-video-prompts | Prompt packs | Reference for scene prompts |
+Conclusion: does not change the plan. Engine = explainroo; QA = video-director; these can add style later.
