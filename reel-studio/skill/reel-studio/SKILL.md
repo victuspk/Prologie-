@@ -1,80 +1,56 @@
 ---
 name: reel-studio
-description: Run the daily "history on a map" YouTube channel pipeline - research, pick true emotional stories, fact-check, write, animate (explainroo + the Reel Studio kit: maps and faceless silhouettes), sound, QA, and package each video with title, description, tags and pinned comment for upload. Use when the user says "make today's shorts", "run reel studio", "daily videos", "make a short about <story>", or asks for the channel's next long video.
+description: Make one Paper History video end to end — a true, emotional history story told with paper-felt puppets on printed maps (Comic History poster style), 61–75 s, fast-paced, English narration — and deliver it to the creator's Mac with title, caption and pinned comment. Use for "make today's video", "run reel studio", scheduled Paper History runs, or "make a short about <story>".
 ---
 
-# Reel Studio: daily pipeline
+# Paper History — one video, end to end
 
-Channel format: **true, emotional history stories told on a map, with faceless animated silhouettes.**
-English narration. Daily output: **2 Shorts** (45–55 s, 1080x1920), plus **1 long video every 2 days** (8–12 min, 16:9).
-Upload mode: **semi-automatic** — the pipeline delivers finished files + an UPLOAD.md; the creator uploads in YouTube Studio or the app (API uploads stay locked to private until the Google project passes YouTube's API audit).
+Channel: **Paper History** (@paperhistory). True emotional stories (loyalty, family, sacrifice, rescue, reunion), told with **paper-felt puppets on printed maps**. Every video **61–75 s**, **fast** (motion every second), English.
+Reference episodes: `reel-studio/episodes/004-hachiko/` (the standard), `002-christmas-truce/poster-fast/`.
+Read `reel-studio/SCRIPT_FORMULA.md` and `reel-studio/REPO_TESTS.md` once per session.
 
-Everything lives in `reel-studio/` of this repo. Work in `reel-studio/work/` (git-ignored; holds renders). Commit only sources.
-
-## 0. Setup (once per machine or cloud session)
+## 0. Setup (fresh container)
 ```bash
-node reel-studio/install.mjs                       # all repos pinned in repos.json, skills linked
-(cd reel-studio/tools && npm install)              # map generator deps
-NODE_USE_ENV_PROXY=1 npx --yes explainroo doctor --fetch   # voice + timing models (~860 MB)
+node reel-studio/install.mjs
+(cd reel-studio/tools && npm install)
+NODE_USE_ENV_PROXY=1 npx --yes explainroo doctor --fetch
+pip install -q scipy librosa "earshot @ git+https://github.com/Leonxlnx/earshot"
+(cd reel-studio/vendor/huashu-motion && npm i --silent && NODE_USE_ENV_PROXY=1 node cli/om.js music build)
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/ajbrosmedia-crypto/reel-studio-assets /home/user/ajbrosmedia-crypto/reel-studio-assets   # or git pull
 ```
-- In a cloud session behind a proxy, prefix every explainroo command that downloads with `NODE_USE_ENV_PROXY=1` (Node's fetch ignores HTTPS_PROXY otherwise). Hosts needed: huggingface.co and its CDNs (us.aws.cdn.hf.co, cdn-lfs*.huggingface.co, cas-bridge.xethub.hf.co), www.youtube.com for research.
-- Python QA needs numpy + Pillow; ffmpeg; Chromium (present in cloud sessions).
+Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @fontsource/{im-fell-english-sc,im-fell-english,lilita-one,old-standard-tt} and copy the woff2 files.
 
-## The agents (run in this order)
+## 1. Story (research + fact check)
+- Next `todo` story in `reel-studio/stories.json` (emotional, true, non-graphic, has a map moment, reuses cast where possible). Prefer seasonal ones near their date.
+- WebSearch: every fact from 2+ sources. Find the **ending most people don't know** (the twist that answers the hook).
+- Mark it `in-progress`, then `made` with the episode folder when delivered.
 
-| # | Agent | Tool / repo | Output |
-|---|---|---|---|
-| 1 | **Trend researcher** (weekly) | `youtube-outlier-finder`, `youtube-niche-finder`, skills `outlier-pulse`, `breakout-detector`, `youtube-scout` (need `YT_API_KEY`); without a key: `tools/yt_search.py` | `reel-studio/research/<date>.md`: outlier channels/videos in the niche, formats and hooks that work |
-| 2 | **Story picker** | `stories.json` (story bank) + research notes | 2 stories with status `todo`, scored on emotion, map-ability, verifiability, not made before |
-| 3 | **Fact checker** | WebSearch (2+ independent sources per claim) | facts list + sources; drop any number sources disagree on |
-| 4 | **Script writer** | explainroo `docs writing`, `docs short-video`; skill `hook-machine` for hooks | `script.md` with `[#markers]` |
-| 5 | **Map maker** | `tools/make-map.mjs` (Natural Earth via world-atlas) | `assets/map.js` with outlines + named points (+ a bbox to drop overseas territories) |
-| 6 | **Animator** | explainroo + `kit/kit.js`; principles from skills `rossark-motion` (living motion), `video-director` (direction), `lemo-opuscar` styles for variety | `scenes.js` |
-| 7 | **Sound** | explainroo music + SFX; skill `earshot` / `real-sound` for special effects | mixed audio at -14 LUFS |
-| 8 | **QA** | `explainroo check / sheet / still / verify` + `vendor/video-director/video-director/scripts/qa_video.py` | all checks pass; you have LOOKED at the sheet |
-| 9 | **Packager** | template below | `out/UPLOAD.md` |
-| 10 | **Delivery** | SendUserFile (MP4 + UPLOAD.md); later WhatsApp/Telegram | creator gets the files |
-| 11 | **Analytics** (with YouTube login) | BitsLogic pipeline agents 12–14 (`vendor/bitslogic-pipeline/agents.mjs`: replies, analytics, remix, lesson) | `lessons.json` rules fed back into agents 2 and 4 |
+## 2. Script (`SCRIPT_FORMULA.md`)
+200–220 words → 62–70 s at `speed 1.1, pace 1.15, lead 0.05, hold 0.1–0.15, sentenceGap 0.08`. Hook + open question in 3 s; origin on the map; ritual/bond; the break; time passing fast; proof; "Now, the part almost nobody knows…" twist; last line resolves the first. `[#markers]` on every visual change. `voice --estimate` until 62–70 s, then `voice`.
 
-## Rules per stage
+## 3. Art via the creator's ChatGPT (Mac attached, Safari tab "ChatGPT")
+- Reuse the cast first: `reel-studio-assets/cast/` (Akita dog, 1920s gentleman, props, station, campus) and `christmas-truce/` (British/German soldiers, props, night/dawn trenches).
+- New images only for what the story needs (usually 2–4): character part sheets (16:9, chroma green #00B140, pieces separated, brass split pins, 3 expression heads), props sheet (16:9, green), backgrounds (9:16 layered felt diorama, empty lower third, no people/text). Copy the wording style of `reel-studio/episodes/002-christmas-truce/poster/PROMPTS.md` and say "same felt-and-card paper style as the images above" in the same ChatGPT chat.
+- Generate: write `/Users/junaidahmed/Desktop/cloude/send_<name>.js` (the prompt in a JS file, like the existing ones) and run `/Users/junaidahmed/Desktop/cloude/gen.sh <send.js> <out.png>` on the Mac; check the PNG with Read. If ChatGPT answers with text (limit), wait and retry later or switch to the Gemini tab.
+- Move to the build machine: on the Mac `cd ~/Desktop/cloude/reel-studio-assets && git add -A && git commit -m ... && git push`; here `git pull` in `/home/user/ajbrosmedia-crypto/reel-studio-assets`.
 
-**Story picker**
-- True, verifiable, emotional (loyalty, sacrifice, family, kindness, survival, reunion). Non-graphic: no gore, no violent close-ups.
-- Avoid: politically disputed borders (Kashmir, Taiwan, Crimea...), movie clips, real photos of people, mental-health advice, kid-coded cartoons (made-for-kids risk).
-- Must have a place for a map moment (a country, a route, a border, a front line).
-- Prefer seasonal stories near their date (Christmas Truce in December).
-- Mark the story `made` in `stories.json` with the episode folder when delivered.
+## 4. Build (`reel-studio/work/<slug>/film`)
+- Copy `video.json` and `assets/fonts` from `work/hachiko2/film`, set the title; `"captions": false` (our own captions), `"sfx": "minimal"`, `"music": {"src": "assets/music.mp3", "volume": 0.45}`.
+- Copy `reel-studio/kit/poster.js` next to `scenes.js`; import its helpers (see episode 004 for every helper in use: `dog`, `prof`, `panel`, `prop`, `cam`, `printedMap`, `pin`, `stamp`, `counter`, `caption`, `titleCard`, `rain`, `paperSnow`, `petals`, `overlay`, `sfx`, `subs`, `pageFrame`).
+- Parts: `python3 -I reel-studio/tools/cut_parts.py <sheet> <out> <prefix>`; read the debug JPG; find pin positions (gold dots) as in episode 004; write `assets/parts.js`. New rigs follow `dog()`/`prof()` in the kit (pins → pivots).
+- Map: `node reel-studio/tools/make-print-map.mjs assets/printmap.js "<bbox>" "<id:NAME:#color;...>" "<points>"` (ids are 3-digit strings, e.g. "056").
+- Music: pick from `node reel-studio/vendor/huashu-motion/cli/om.js music --list` by mood; copy to `assets/music.mp3`; beat grid with librosa (least-squares fit, as in episode 004) → `assets/beats.js`.
+- SFX: `earshot make "<sound>" -o x.ogg` → mp3 in `assets/sfx/`.
+- Optional 3D opener: `reel-studio/tools/three-intro.html` + `three-rec.cjs` (station image + cut-out) → `assets/intro3d.mp4`, played with `s.clip` in the hook.
+- Every scene: `cam()` keys on each sentence (snapped to beats, drifting between), `subs(s)` and `pageFrame(s)` last. ≤3 full-frame shocks per film.
 
-**Fact checker**
-- Only claims that 2+ reputable sources agree on (Britannica, Wikipedia + its cited sources, national archives, major outlets). Say "some accounts say" for contested details. Never invent quotes or numbers. Record sources in UPLOAD.md.
+## 5. QA (all must pass)
+`explainroo check` (0 errors) → `explainroo sheet` (LOOK at it: faces clear of captions, nothing cut at the frame) → `render` → `verify` (passed, -14 LUFS) → `qa_video.py` (no FAIL) → `node reel-studio/vendor/huashu-motion/cli/om.js qa out/video.mp4` (**"no stretch of ≥1 s without motion"**) → `node reel-studio/vendor/take-one/scripts/audio-check.mjs out/video.mp4` (PASS).
 
-**Script writer (Shorts)**
-- 100–120 words → 45–55 s. Scene 1 `{lead=0}`, hook in the first second (stakes or the surprising fact). 6–14 words per sentence. One `[#marker]` per visual change, at most ~2 s apart.
-- Arc: hook → place on the map → bond/normal life → the break → the long wait/struggle → the emotional payoff. End with a plain sentence of the meaning.
-- Names the voice may misread: `{Hachikō|Hachiko}`. Put 1–2 `*keywords*` per sentence for caption colour.
-
-**Animator**
-- `npx --yes explainroo init reel-studio/work/videos/<slug> --format vertical-short --size shorts`, then copy `reel-studio/kit/kit.js` into the project and `import * as K from './kit.js'`.
-- `video.json`: `"pace": 1.0, "brand": {"background": "#0e1424", "accent": "#f2a541"}, "watermark": false`.
-- Kit: `K.backdrop`, `K.floor` (platform/mud/street), `K.figure` (dog, person, soldier, child; hats; `wave`), `K.map` + `K.mapLine` + `K.pin`, `K.weather` (rain/snow/dust), `K.candles`, `K.tree`, `K.wall`, `K.counter`. Use `s.short.hook/sticker/kicker/payoff/flash/jolt` from explainroo.
-- Layout: words at the top of `s.safe`; subjects stand on the floor at `s.safe.bottom - 40`; the floor/map fills the frame below the captions. `s.camera([])` in scenes with fixed layouts.
-- New silhouette? Test it alone first: `node reel-studio/tools/dog.mjs "<Path2D code>"` and look at the PNG before using it.
-
-**QA (must pass before delivery)**
-- `explainroo check` → 0 errors; fix real overlaps and text outside the safe area.
-- `explainroo sheet` → open the JPG and judge it like a viewer: the subject is readable, nothing empty, no cut-off text, the dog looks like a dog.
-- `explainroo render` then `explainroo verify` → "passed" (-14 LUFS, narration understood).
-- `python3 -I reel-studio/vendor/video-director/video-director/scripts/qa_video.py out/video.mp4 --out out/qa` → no FAIL; frozen stretches under 2 s.
-
-**Packager — `out/UPLOAD.md`**
-Three title options (hook-style, under 70 chars), a 3–5 line description that tells the story, sources, hashtags (`#shorts #history` + 4–5 topic tags), 10–12 tags, a pinned comment that asks a question, and settings: Made for kids: No · Category: Education · Altered/synthetic: No · Language: English.
-
-## Long videos (every 2 days)
-Same pipeline at `--size 16:9`, 8–12 minutes: one bigger story or 5–6 related stories ("5 dogs who waited"), chapters via `chapter="..."` in script scene braces (each ≥ 10 s, at least 3). Reuse the Shorts' map assets.
-
-## Daily run checklist
-1. `git pull`; run setup if this is a fresh machine.
-2. Pick 2 stories (agent 2), fact-check (3).
-3. For each: script → voice → map → scenes → check → sheet (look!) → fix → render → verify → qa_video → UPLOAD.md.
-4. Copy sources (not renders) to `reel-studio/episodes/<nnn>-<slug>/`, update `stories.json`, commit and push.
-5. Send both MP4s + UPLOAD.md files to the creator.
+## 6. Package and deliver
+- `out/UPLOAD.md`: title (hook style, emoji), caption with 6–8 hashtags (#history #truestory #historytok #fyp + topic), pinned comment (a question), settings (AI label ON, not for kids, English, post 18:00–21:00 Germany), sources.
+- Compress: `ffmpeg -i out/video.mp4 -c:v libx264 -preset slow -crf 23 -maxrate 8M -bufsize 16M -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart <slug>.mp4` (target under 40 MB).
+- Put `<slug>.mp4` and `<slug>.txt` (= UPLOAD.md) in `reel-studio/deliveries/`, commit and push to the session branch.
+- On the Mac: `mkdir -p ~/Desktop/PaperHistory && cd ~/Desktop/PaperHistory && curl -sfLO "https://raw.githubusercontent.com/victuspk/Prologie-/claude/github-repo-review-j3xaa2/reel-studio/deliveries/<slug>.mp4"` (same for .txt), then
+  `osascript -e 'display notification "<title> — caption and pinned comment are in the .txt" with title "Paper History: new video ready" sound name "Glass"'`.
+- Also SendUserFile the MP4 + UPLOAD.md, and commit the episode sources to `reel-studio/episodes/<nnn>-<slug>/`.
