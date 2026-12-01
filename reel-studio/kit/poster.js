@@ -30,7 +30,7 @@ export function pageFrame(s) {
 }
 export function caption(s, text, { x = 70, y = 330, at = 0, out, size = 46 } = {}) {
   if (y < 430) y += 120;  // keep clear of the captions at the top
-  s.draw({ at, out, enter: 'drop', dur: 0.25, camera: false, box: { x: x + 280, y: y + 40, w: 560, h: 90 } }, (ctx) => {
+  s.draw({ at, out, enter: 'drop', dur: 0.25, camera: false, box: { x: x + 280, y: y + 40, w: 560, h: 90 } }, (ctx) => s.short.screen(() => {
     ctx.font = `italic ${size}px ${F_IT}`;
     const bw = ctx.measureText(text).width + 56, bh = size + 40;
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.012);
@@ -39,11 +39,11 @@ export function caption(s, text, { x = 70, y = 330, at = 0, out, size = 46 } = {
     ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.strokeRect(0, 0, bw, bh);
     ctx.fillStyle = INK; ctx.textBaseline = 'middle'; ctx.fillText(text, 28, bh / 2 + 2);
     ctx.restore();
-  });
+  }));
 }
 export function titleCard(s, l1, l2, kicker, { y = 430, at = -1, out } = {}) {
-  y = Math.max(y, 600);   // keep clear of the captions at the top
-  s.draw({ at, out, camera: false, box: { x: s.full.w / 2, y, w: 900, h: 330 } }, (ctx) => {
+  y = Math.max(y, 610);   // screen layout: captions 330, cards 450, stamps 640, title cards 610+
+  s.draw({ at, out, camera: false, box: { x: s.full.w / 2, y, w: 900, h: 330 } }, (ctx) => s.short.screen(() => {
     ctx.save(); ctx.translate(s.full.w / 2, y); ctx.rotate(-0.02);
     ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
     ctx.fillStyle = CARD; ctx.fillRect(-430, -150, 860, 300); ctx.shadowColor = 'transparent';
@@ -53,25 +53,27 @@ export function titleCard(s, l1, l2, kicker, { y = 430, at = -1, out } = {}) {
     ctx.fillStyle = INK; ctx.font = `96px ${F_SHOUT}`; ctx.fillText(l1, 0, -14);
     ctx.fillStyle = RED; ctx.fillText(l2, 0, 84);
     ctx.restore();
-  });
+  }));
 }
 // A big year stamped onto the page (paper slap).
-export function stamp(s, text, { x = 540, y = 560, at, out, size = 150, color = INK } = {}) {
-  s.draw({ at, out, enter: 'zoom', dur: 0.22, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx) => {
+export function stamp(s, text, { x = 540, y = 640, at, out, size = 150, color = INK } = {}) {
+  y = Math.max(y, 640);
+  s.draw({ at, out, enter: 'zoom', dur: 0.22, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx) => s.short.screen(() => {
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.05);
     ctx.font = `${size}px ${F_SHOUT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 14; ctx.strokeStyle = CARD; ctx.strokeText(text, 0, 0);
     ctx.fillStyle = color; ctx.fillText(text, 0, 0); ctx.restore();
-  });
+  }));
   sfx(s, 'paper_slap', at, 0.6);
 }
-export function counter(s, { from, to, x = 540, y = 560, at, dur = 1.1, size = 150 }) {
-  s.draw({ at, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx, life) => {
+export function counter(s, { from, to, x = 540, y = 640, at, dur = 1.1, size = 150 }) {
+  y = Math.max(y, 640);
+  s.draw({ at, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx, life) => s.short.screen(() => {
     const v = Math.round(from + (to - from) * Math.min(1, life.local / dur) ** 0.7);
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.04);
     ctx.font = `${size}px ${F_SHOUT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 14; ctx.strokeStyle = CARD; ctx.strokeText(String(v), 0, 0); ctx.fillStyle = RED; ctx.fillText(String(v), 0, 0); ctx.restore();
-  });
+  }));
 }
 export function overlay(s, color, { at, out, enter = 'fade', dur = 0.3 } = {}) {
   s.draw({ at, out, enter, dur, camera: false, overlap: true, box: FULL(s) }, (ctx) => { ctx.fillStyle = color; ctx.fillRect(0, 0, s.full.w, s.full.h); });

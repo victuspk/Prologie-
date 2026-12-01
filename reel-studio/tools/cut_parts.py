@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cut a chroma-green part sheet into separate transparent PNGs (one per paper piece).
 
-usage: python3 cut_parts.py <sheet.png> <out_dir> <prefix>
+usage: python3 cut_parts.py <sheet.png> <out_dir> <prefix> [erode]
+(erode N: shrink the mask N px before labelling so touching pieces separate; each pixel then goes back to its nearest piece)
 Writes <out_dir>/<prefix>_<n>.png (trimmed, with alpha), <out_dir>/<prefix>.json (bbox of each part in
 sheet pixels, sorted top-to-bottom then left-to-right) and <out_dir>/<prefix>_debug.jpg with every part numbered.
 Key: green dominance d = g - max(r, b); alpha = 1 - smoothstep(28, 70, d); green spill pulled back to max(r, b).
@@ -12,6 +13,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 
 src, out, prefix = sys.argv[1], sys.argv[2], sys.argv[3]
+ERODE = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 os.makedirs(out, exist_ok=True)
 img = Image.open(src).convert('RGB')
 a = np.asarray(img).astype(np.float32)
@@ -26,7 +28,14 @@ rgba = np.dstack([r, g2, b, alpha * 255]).clip(0, 255).astype(np.uint8)
 mask = alpha > 0.5
 mask = ndi.binary_closing(mask, iterations=2)
 mask = ndi.binary_fill_holes(mask)
-lab, n = ndi.label(mask)
+if ERODE:
+    core = ndi.binary_erosion(mask, iterations=ERODE)
+    lab0, n = ndi.label(core)
+    # every mask pixel joins the nearest core piece
+    _, (iy, ix) = ndi.distance_transform_edt(lab0 == 0, return_indices=True)
+    lab = np.where(mask, lab0[iy, ix], 0)
+else:
+    lab, n = ndi.label(mask)
 parts = []
 for i, sl in enumerate(ndi.find_objects(lab), start=1):
     if sl is None:

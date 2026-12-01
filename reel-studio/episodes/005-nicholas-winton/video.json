@@ -1,0 +1,59 @@
+{
+  "title": "He saved 669 children and told no one",
+  "theme": "midnight",
+  "size": "shorts",
+  "voice": "af_heart",
+  "pace": 1.15,
+  "music": {
+    "src": "assets/music.mp3",
+    "volume": 0.45,
+    "credit": "Gentle Story (huashu-motion library)"
+  },
+  "captions": false,
+  "cover": "hook@0.6",
+  "defaults": "0.6",
+  "brand": {
+    "background": "#F1E8D2",
+    "accent": "#C8463A"
+  },
+  "watermark": false,
+  "fonts": [
+    {
+      "family": "IM Fell English SC",
+      "src": "assets/fonts/im-fell-english-sc-latin-400-normal.woff2",
+      "weight": 400
+    },
+    {
+      "family": "IM Fell English",
+      "src": "assets/fonts/im-fell-english-latin-400-italic.woff2",
+      "weight": 400,
+      "style": "italic"
+    },
+    {
+      "family": "Lilita One",
+      "src": "assets/fonts/lilita-one-latin-400-normal.woff2",
+      "weight": 400
+    },
+    {
+      "family": "Old Standard TT",
+      "src": "assets/fonts/old-standard-tt-latin-700-normal.woff2",
+      "weight": 700
+    }
+  ],
+  "speed": 1.1,
+  "lead": 0.05,
+  "hold": 0.2,
+  "end": 0.8,
+  "sentenceGap": 0.08,
+  "paragraphGap": 0.15,
+  "transition": "push",
+  "sfx": "minimal",
+  "heard": {
+    "Winton": [
+      "Wynton"
+    ],
+    "1st": [
+      "first"
+    ]
+  }
+}
