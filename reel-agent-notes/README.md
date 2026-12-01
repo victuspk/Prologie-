@@ -61,3 +61,18 @@ Smaller: Windows-only (`start`, `schtasks`, shell quoting); `.env` parser keeps 
 ## Environment notes (this cloud container)
 Available: Node 22, `claude` CLI, ffmpeg, headless Chromium (switch Playwright from `--browser chrome` to chromium).
 The container is temporary, so the 06:00 / 30-min schedule won't persist here; daily use needs your own machine or a server.
+
+## Video engine candidates (from the AI LABS video "Insane GitHub Repos To Actually 10x Claude Video Editing")
+Source: https://www.youtube.com/watch?v=oTWUyW_bR-g (Nov 2, 2026, ~167K views). Read from the description only; transcript was not available.
+| Repo | What it does | Fit for us |
+|---|---|---|
+| https://github.com/vincentsch/explainroo | Explainer videos: Kokoro voice (incl. Hindi), Whisper word timing, scenes drawn on each word, 9:16 Shorts, checks. MIT. | **Best fit: replaces tech-shorts (agents 7-8)** |
+| https://github.com/win4r/video-director | Skill + QA scripts (check_timeline.py, qa_video.py: hook size, black frame, flashes, loop seam, loudness, contact sheets). MIT. | **Add as the frame-check / QA layer (agent 8)** |
+| https://github.com/Leonxlnx/earshot | Checks whether sound lands on the picture | Optional later |
+| https://github.com/talsiach/take-one | One line in, launch film/ad/music video out, with a reviewer | Not for explainers |
+| https://github.com/alchaincyf/huashu-motion | Beat-cut launch films | Not for explainers |
+| https://github.com/shreyaskarnik/argo | Records app demos with voiceover | Not for our niche |
+| https://github.com/NiazMorshed2007/reanimate | Copies an animation into your project | Not needed |
+| https://github.com/rossark0/rossark-motion-skill | Animates mascots/logos | Not needed |
+Plan: agent 7 -> explainroo (script.md + scenes.js -> MP4); agent 8 -> explainroo check + video-director qa_video.py.
+Network: this session now uses a personal environment "Prologie- (YouTube access)" that allows youtube.com.
