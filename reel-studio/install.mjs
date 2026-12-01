@@ -5,7 +5,7 @@
 //   node reel-studio/install.mjs            install everything
 //   node reel-studio/install.mjs explainroo only the named repos
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, lstatSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, lstatSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -50,5 +50,16 @@ for (const r of repos) {
     linked.push(name);
   }
   console.log(`ok ${r.name.padEnd(24)} ${r.commit.slice(0, 7)}  ${r.license.split(" ")[0].padEnd(12)} skills: ${linked.join(", ") || "-"}`);
+}
+// Our own skills in reel-studio/skill/<name>/SKILL.md
+const OWN = join(HERE, "skill");
+if (!only.length && existsSync(OWN)) {
+  for (const name of readdirSync(OWN)) {
+    if (!existsSync(join(OWN, name, "SKILL.md"))) continue;
+    const dest = join(SKILLS, name);
+    try { if (lstatSync(dest)) rmSync(dest, { recursive: true, force: true }); } catch {}
+    symlinkSync(relative(SKILLS, join(OWN, name)), dest, "dir");
+    console.log(`ok own skill: ${name}`);
+  }
 }
 console.log(`\nSkills linked in ${relative(ROOT, SKILLS)}/. Start a new Claude Code session in ${basename(ROOT)} to load them.`);

@@ -1,0 +1,24 @@
+{
+  "_about": "Story bank for the daily pipeline. status: todo | made | skip. check = needs extra fact-checking before use.",
+  "stories": [
+    { "slug": "hachiko", "title": "The dog who waited 9 years", "place": "Japan: Odate to Shibuya", "emotion": "loyalty", "status": "made", "episode": "001-hachiko" },
+    { "slug": "christmas-truce", "title": "The night enemies stopped the war", "place": "Western Front, Belgium/France", "emotion": "peace", "status": "made", "episode": "002-christmas-truce", "season": "December" },
+    { "slug": "berlin-wall", "title": "The wall that split families overnight", "place": "Germany, Berlin", "emotion": "family, reunion", "status": "made", "episode": "003-berlin-wall" },
+    { "slug": "balto-togo", "title": "The dogs who raced medicine across Alaska", "place": "Alaska: Nenana to Nome, 1925", "emotion": "courage, sacrifice", "status": "todo" },
+    { "slug": "nicholas-winton", "title": "The man who saved 669 children and told no one", "place": "Prague to London, 1939", "emotion": "kindness, surprise reunion", "status": "todo" },
+    { "slug": "chilean-miners", "title": "33 miners trapped for 69 days", "place": "Chile, Atacama, 2010", "emotion": "survival, rescue", "status": "todo" },
+    { "slug": "thai-cave", "title": "The boys trapped in a flooded cave", "place": "Thailand, Tham Luang, 2018", "emotion": "rescue, sacrifice", "status": "todo", "note": "mention the diver who died without graphic detail" },
+    { "slug": "shackleton", "title": "Stranded in Antarctica, every man came home", "place": "Antarctica to South Georgia, 1914-1916", "emotion": "survival, leadership", "status": "todo" },
+    { "slug": "terry-fox", "title": "He ran across Canada on one leg", "place": "Canada: St. John's to Thunder Bay, 1980", "emotion": "courage", "status": "todo" },
+    { "slug": "wojtek", "title": "The bear who joined an army", "place": "Iran to Italy to Scotland, 1942-1947", "emotion": "friendship, wholesome", "status": "todo" },
+    { "slug": "mandela-27-years", "title": "27 years in prison, then he forgave", "place": "South Africa, Robben Island, 1964-1990", "emotion": "forgiveness", "status": "todo" },
+    { "slug": "apollo-13", "title": "Three men, a broken spaceship, one way home", "place": "Earth to Moon and back, 1970", "emotion": "survival, teamwork", "status": "todo" },
+    { "slug": "kindertransport", "title": "The trains that carried 10,000 children to safety", "place": "Germany/Austria to Britain, 1938-1939", "emotion": "sacrifice, family", "status": "todo", "check": true },
+    { "slug": "greyfriars-bobby", "title": "The dog who guarded a grave for 14 years", "place": "Scotland, Edinburgh", "emotion": "loyalty", "status": "todo", "check": true, "note": "parts of the story are disputed; say 'the story goes'" },
+    { "slug": "miracle-on-the-hudson", "title": "155 people, one river landing", "place": "New York, 2009", "emotion": "calm heroism", "status": "todo" },
+    { "slug": "sadako-cranes", "title": "The girl who folded 1,000 paper cranes", "place": "Japan, Hiroshima", "emotion": "hope", "status": "todo", "check": true, "note": "non-graphic; keep to the cranes and her hope" },
+    { "slug": "endurance-found", "title": "The lost ship found 107 years later", "place": "Weddell Sea, 1915 to 2022", "emotion": "wonder", "status": "todo" },
+    { "slug": "korean-reunions", "title": "Families split by a border meet for one hour", "place": "Korea", "emotion": "family, reunion", "status": "todo", "check": true },
+    { "slug": "hiker-lost-dog", "title": "To be researched: lost pet journeys home across a country", "place": "varies", "emotion": "loyalty", "status": "todo", "check": true }
+  ]
+}
