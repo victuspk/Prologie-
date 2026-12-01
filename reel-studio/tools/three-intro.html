@@ -1,0 +1,20 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W=1080,H=1920, r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.setPixelRatio(1); document.body.appendChild(r.domElement);
+r.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,W/H,0.1,100);
+const L=new THREE.TextureLoader(); const tex=u=>new Promise(res=>L.load(u,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;res(t)}));
+const st=await tex('station.png'), dg=await tex('dogfull.png');
+const plane=(t,w,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(x,y,z);scene.add(m);return m};
+plane(st, 10.4, 18.5, 0, 0.6, -7);             // the station diorama, far
+const dog=plane(dg, 2.1, 2.535, -0.15, -3.55, -2.4);   // the dog cut-out, near, on the plaza
+// soft paper shadow under the dog
+const sh=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0x2a1a0a,transparent:true,opacity:0.28}));sh.scale.set(1.0,0.16,1);sh.position.set(-0.1,-4.78,-2.45);scene.add(sh);
+const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+window.frame=(t)=>{const p=ease(Math.min(1,t/2.6));
+  cam.position.set(0.9*(1-p), -0.4-0.9*p, 9.5-4.6*p); cam.lookAt(-0.1,-1.2-1.4*p,-4);
+  dog.rotation.y=Math.sin(t*1.5)*0.06; r.render(scene,cam); return true};
+window.ready=true;
+</script></body></html>
