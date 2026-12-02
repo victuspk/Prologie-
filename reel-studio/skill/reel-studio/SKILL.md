@@ -28,7 +28,7 @@ Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @font
 ## 2. Script (`SCRIPT_FORMULA.md`)
 200–220 words → 62–70 s at `speed 1.1, pace 1.15, lead 0.05, hold 0.1–0.15, sentenceGap 0.08`. Hook + open question in 3 s; origin on the map; ritual/bond; the break; time passing fast; proof; "Now, the part almost nobody knows…" twist; last line resolves the first. `[#markers]` on every visual change. `voice --estimate` until 62–70 s, then `voice`.
 
-## 3. Art via the creator's ChatGPT (Mac attached, Safari tab "ChatGPT")
+## 3. Art via the creator's ChatGPT (Mac attached, a Safari tab open on chatgpt.com; gen.sh finds it by URL)
 - Reuse the cast first: `reel-studio-assets/cast/` (Akita dog, 1920s gentleman, props, station, campus) and `christmas-truce/` (British/German soldiers, props, night/dawn trenches).
 - New images only for what the story needs (usually 2–4): character part sheets (16:9, chroma green #00B140, pieces separated, brass split pins, 3 expression heads), props sheet (16:9, green), backgrounds (9:16 layered felt diorama, empty lower third, no people/text). Copy the wording style of `reel-studio/episodes/002-christmas-truce/poster/PROMPTS.md` and say "same felt-and-card paper style as the images above" in the same ChatGPT chat.
 - Generate: write `/Users/junaidahmed/Desktop/cloude/send_<name>.js` (the prompt in a JS file, like the existing ones) and run `/Users/junaidahmed/Desktop/cloude/gen.sh <send.js> <out.png>` on the Mac; check the PNG with Read. If ChatGPT answers with text (limit), wait and retry later or switch to the Gemini tab.
@@ -39,7 +39,7 @@ Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @font
 - Copy `reel-studio/kit/poster.js` next to `scenes.js`; import its helpers (see episode 004 for every helper in use: `dog`, `prof`, `panel`, `prop`, `cam`, `printedMap`, `pin`, `stamp`, `counter`, `caption`, `titleCard`, `rain`, `paperSnow`, `petals`, `overlay`, `sfx`, `subs`, `pageFrame`).
 - Parts: `python3 -I reel-studio/tools/cut_parts.py <sheet> <out> <prefix>`; read the debug JPG; find pin positions (gold dots) as in episode 004; write `assets/parts.js`. New rigs follow `dog()`/`prof()` in the kit (pins → pivots).
 - Map: `node reel-studio/tools/make-print-map.mjs assets/printmap.js "<bbox>" "<id:NAME:#color;...>" "<points>"` (ids are 3-digit strings, e.g. "056").
-- Music: pick from `node reel-studio/vendor/huashu-motion/cli/om.js music --list` by mood; copy to `assets/music.mp3`; beat grid with librosa (least-squares fit, as in episode 004) → `assets/beats.js`.
+- Music: pick from `node reel-studio/vendor/huashu-motion/cli/om.js music --list` by mood; copy to `assets/music.mp3`; beat grid: `python3 reel-studio/tools/beats.py assets/music.mp3 assets/beats.js 80` → `assets/beats.js`.
 - SFX: `earshot make "<sound>" -o x.ogg` → mp3 in `assets/sfx/`.
 - Optional 3D opener: `reel-studio/tools/three-intro.html` + `three-rec.cjs` (station image + cut-out) → `assets/intro3d.mp4`, played with `s.clip` in the hook.
 - Every scene: `cam()` keys on each sentence (snapped to beats, drifting between), `subs(s)` and `pageFrame(s)` last. ≤3 full-frame shocks per film.
