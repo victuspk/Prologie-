@@ -144,6 +144,17 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
 .tabbar a[aria-current="page"] { color: var(--accent); border-top-color: var(--accent); }
 .tabbar a.add-tab { color: var(--accent-2); }
 
+.plus { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1; padding: 0; }
+.split { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mid { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; letter-spacing: -0.02em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 99px; background: var(--track); color: var(--ink); border: 1px solid transparent; }
+.chip.done { opacity: 0.45; text-decoration: line-through; }
+.chip.now { background: var(--accent); color: var(--surface); }
+.btnchip { border-color: var(--line); background: var(--bg); padding: 8px 14px; font-size: 14px; }
+.chip.pick { cursor: pointer; display: inline-flex; color: var(--muted); }
+.chip.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip.pick.on { background: var(--accent); color: var(--surface); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 14px; z-index: 30; max-width: calc(100% - 32px); }
 @media (prefers-reduced-motion: no-preference) { .bar i, .hero-meter i { transition: width .4s ease; } }
 </style>
@@ -175,8 +186,12 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
 (function () {
   "use strict";
   // ---------- helpers ----------
-  const TRY = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 });
-  const fmt = (n) => TRY.format(Math.round(n || 0));
+  const NF0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  const NF2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n) => { const v = Math.round((n || 0) * 100) / 100; return (Number.isInteger(v) ? NF0 : NF2).format(v) + " TL"; };
+  const BUFFER = "__buffer";
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const WD_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const pad = (n) => String(n).padStart(2, "0");
   const keyOf = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1);
@@ -187,16 +202,19 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
   const shiftMonth = (key, d) => { const [y, m] = key.split("-").map(Number); return keyOf(new Date(y, m - 1 + d, 1)); };
   const TYPES = { fixed: "Fixed bill", need: "Need", want: "Want", saving: "Savings" };
 
-  // Starter plan: 36,000 TRY a month. Every number is editable on the Plan tab.
-  const STARTER = { income: 36000, categories: [
-    { id: "rent", name: "Rent", type: "fixed", budget: 14000 },
-    { id: "bills", name: "Bills (electric, gas, water, internet, phone)", type: "fixed", budget: 3000 },
-    { id: "groceries", name: "Groceries", type: "need", budget: 7000 },
-    { id: "transport", name: "Transport", type: "need", budget: 2000 },
-    { id: "other", name: "Other needs & surprises", type: "need", budget: 2000 },
-    { id: "eating-out", name: "Eating out & cafés", type: "want", budget: 2500 },
-    { id: "personal", name: "Shopping & personal", type: "want", budget: 2000 },
-    { id: "savings", name: "Savings", type: "saving", budget: 3500 }
+  // Your budget (45,017.24 TL, 42,650 TL planned, 2,367.24 TL buffer). Every number is editable on the Plan tab.
+  // Whatever isn't given to a category is your buffer. University categories are spread over uni days only (Tue–Thu).
+  const STARTER = { income: 45017.24, uniDays: [2, 3, 4], categories: [
+    { id: "rent", name: "House rent", type: "fixed", budget: 14000 },
+    { id: "bills", name: "House bills, heater & utilities", type: "fixed", budget: 2500 },
+    { id: "sim", name: "New SIM + package", type: "fixed", budget: 2500 },
+    { id: "transport-card", name: "Transport card renewal", type: "fixed", budget: 650 },
+    { id: "groceries", name: "Groceries", type: "need", budget: 8000 },
+    { id: "reserve", name: "Personal reserve", type: "need", budget: 2500 },
+    { id: "uni", name: "University transport / expenses", type: "need", budget: 2000, uni: true },
+    { id: "barber", name: "Barber & grooming", type: "want", budget: 2000 },
+    { id: "shopping", name: "Shopping", type: "want", budget: 6000 },
+    { id: "food-orders", name: "Outside food orders", type: "want", budget: 2500 }
   ] };
 
   // ---------- the math (pure) ----------
@@ -233,7 +251,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
       }
       return Object.assign({}, c, { spent, left, pct, pacePct, bulk, status, tone, count: mine.length });
     });
-    const flex = cats.filter((c) => c.type === "need" || c.type === "want");
+    const flex = cats.filter((c) => (c.type === "need" || c.type === "want") && !c.uni);
     const flexIds = new Set(flex.map((c) => c.id));
     const flexBudget = sum(flex, (c) => c.budget);
     const flexSpent = sum(flex, (c) => c.spent);
@@ -244,6 +262,24 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     const tomorrow = isCurrent && daysLeft > 1 ? Math.max(0, flexBudget - flexSpent) / (daysLeft - 1) : 0;
     const totalSpent = sum(exps, (e) => e.amount);
     const allocated = sum(plan.categories, (c) => c.budget);
+    // Buffer: money not given to any category. Spends logged to "Buffer" and any category overspend come out of it.
+    const buffer = Math.max(0, plan.income - allocated);
+    const bufferSpent = sum(exps.filter((e) => e.cat === BUFFER), (e) => e.amount);
+    const overflow = sum(cats.filter((c) => c.type !== "saving"), (c) => Math.max(0, c.spent - c.budget));
+    const bufferLeft = buffer - bufferSpent - overflow;
+    const bufferToday = isCurrent ? sum(exps.filter((e) => e.cat === BUFFER && e.date === today), (e) => e.amount) : 0;
+    const bufferPerDay = isCurrent ? Math.max(0, bufferLeft + bufferToday) / daysLeft : isFuture ? buffer / dim : 0;
+    // University: spread over the remaining uni days (Tue–Thu by default).
+    const uniDays = plan.uniDays && plan.uniDays.length ? plan.uniDays : [2, 3, 4];
+    const uniCats = cats.filter((c) => c.uni);
+    const uniBudget = sum(uniCats, (c) => c.budget), uniSpent = sum(uniCats, (c) => c.spent);
+    const uniIds = new Set(uniCats.map((c) => c.id));
+    const uniDates = [];
+    for (let d = 1; d <= dim; d++) if (uniDays.includes(new Date(y, m - 1, d).getDay())) uniDates.push(d);
+    const uniLeftDates = uniDates.filter((d) => isCurrent ? d >= day : isFuture);
+    const isUniToday = isCurrent && uniDates.includes(day);
+    const uniSpentToday = isCurrent ? sum(exps.filter((e) => e.date === today && uniIds.has(e.cat)), (e) => e.amount) : 0;
+    const perUniDay = uniLeftDates.length ? Math.max(0, uniBudget - uniSpent + uniSpentToday) / uniLeftDates.length : 0;
     const wasted = exps.filter((e) => e.wasted);
     const daily = [], dailyBulk = [];
     for (let d = 1; d <= dim; d++) {
@@ -258,15 +294,20 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
       dim, day, frac, isCurrent, isPast, isFuture, cats, flexBudget, flexSpent, spentToday, daysLeft, allowance, todayLeft, tomorrow,
       totalSpent, income: plan.income, incomeLeft: plan.income - totalSpent, allocated, unallocated: plan.income - allocated,
       wasted, wastedTotal: sum(wasted, (e) => e.amount), wantSpent: sum(flex.filter((c) => c.type === "want"), (c) => c.spent),
-      uncategorized: exps.filter((e) => !ids.has(e.cat)), daily, dailyBulk, bulkTotal, projected
+      uncategorized: exps.filter((e) => !ids.has(e.cat) && e.cat !== BUFFER), daily, dailyBulk, bulkTotal, projected,
+      buffer, bufferSpent, overflow, bufferLeft, bufferToday, bufferPerDay,
+      uniDays, uniCats, uniBudget, uniSpent, uniDates, uniLeftDates, isUniToday, uniSpentToday, perUniDay
     };
   }
 
   function insights(r) {
     const out = [];
     r.cats.filter((c) => c.status === "Over" && c.type !== "saving").forEach((c) =>
-      out.push({ tone: "bad", text: `<b>${esc(c.name)}</b> is ${fmt(-c.left)} over budget. Cover it by cutting a Want category, not Savings.` }));
-    if (r.isCurrent && r.todayLeft < 0) out.push({ tone: "bad", text: `You went ${fmt(-r.todayLeft)} over today's allowance. That lowers every remaining day to <b>${fmt(r.tomorrow)}</b>.` });
+      out.push({ tone: r.bufferLeft >= 0 ? "warn" : "bad", text: `<b>${esc(c.name)}</b> is ${fmt(-c.left)} over budget. ${r.bufferLeft >= 0 ? "It was taken from your buffer." : "Your buffer can't cover it: cut a Want category."}` }));
+    if (r.bufferLeft < 0) out.push({ tone: "bad", text: `Your buffer is used up: you are <b>${fmt(-r.bufferLeft)}</b> over your total money for the month.` });
+    else if (!r.isPast && r.buffer > 0) out.push({ tone: r.bufferLeft < r.buffer * 0.25 && r.frac < 0.75 ? "warn" : "good", text: `Buffer: <b>${fmt(r.bufferLeft)}</b> of ${fmt(r.buffer)} left. That's up to <b>${fmt(r.bufferPerDay)}/day</b> for the rest of the month.` });
+    if (r.uniCats.length && !r.isPast) out.push({ tone: "neutral", text: `University: ${fmt(Math.max(0, r.uniBudget - r.uniSpent))} left for ${r.uniLeftDates.length} uni ${r.uniLeftDates.length === 1 ? "day" : "days"} (${r.uniDays.map((d) => WD[d]).join(", ")}) = <b>${fmt(r.perUniDay)} per uni day</b>.` });
+    if (r.isCurrent && r.todayLeft < -0.005) out.push({ tone: "bad", text: `You went ${fmt(-r.todayLeft)} over today's allowance. That lowers every remaining day to <b>${fmt(r.tomorrow)}</b>.` });
     r.cats.filter((c) => c.status === "Too fast").forEach((c) => {
       const perDay = r.daysLeft > 0 ? c.left / r.daysLeft : 0;
       out.push({ tone: "warn", text: `<b>${esc(c.name)}</b>: ${Math.round(c.pacePct * 100)}% used, but only ${Math.round(r.frac * 100)}% of the month has passed. Keep it under <b>${fmt(perDay)}/day</b> from now on.` });
@@ -281,7 +322,6 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
       if (diff > r.flexBudget * 0.03) out.push({ tone: "warn", text: `At this pace you will spend <b>${fmt(r.projected)}</b> on day-to-day costs this month: ${fmt(diff)} more than planned.` });
       else out.push({ tone: "good", text: `At this pace you finish the month about <b>${fmt(-diff)}</b> under your day-to-day budget.` });
     }
-    if (r.unallocated > 0) out.push({ tone: "warn", text: `${fmt(r.unallocated)} of your income has no job yet. Add it to Savings on the Plan tab.` });
     if (r.unallocated < 0) out.push({ tone: "bad", text: `Your plan hands out ${fmt(-r.unallocated)} more than you earn. Lower some budgets on the Plan tab.` });
     if (r.bulkTotal > 0) out.push({ tone: "neutral", text: `Big one-off payments: ${fmt(r.bulkTotal)}. They're taken from your budgets and spread over the rest of the month, so they don't count as overspending on the day.` });
     if (r.uncategorized.length) out.push({ tone: "warn", text: `${r.uncategorized.length} expense(s) belong to a category that is no longer in your plan (${fmt(sum(r.uncategorized, (e) => e.amount))}).` });
@@ -293,7 +333,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
   window.__liraCompute = compute; window.__liraInsights = insights;
 
   // ---------- state + storage ----------
-  const S = { month: keyOf(new Date()), view: "today", plans: {}, expenses: [], mode: "starting", plansLoaded: false, expLoaded: false, draft: null, readOnly: false, slow: false };
+  const S = { month: keyOf(new Date()), view: "today", plans: {}, expenses: [], mode: "starting", plansLoaded: false, expLoaded: false, draft: null, readOnly: false, slow: false, preCat: null };
   const LS_KEY = "lira-ledger.v1";
   let local = { months: {}, expenses: [] };
   let db = null, unsubExp = null;
@@ -320,13 +360,20 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
         const timer = setTimeout(() => { if (!S.plansLoaded) { S.slow = true; render(); } }, 10000);
         db.collection("months").onSnapshot((snap) => {
           const p = {}; snap.docs.forEach((d) => { p[d.id] = d.data(); });
-          S.plans = p; S.plansLoaded = true; S.slow = false; clearTimeout(timer); render();
+          S.plans = p; S.plansLoaded = true; S.slow = false; clearTimeout(timer); render(); maybeSeed();
         }, () => { S.plansLoaded = true; S.slow = true; clearTimeout(timer); render(); });
         subscribeExpenses();
         return;
       }
     }
-    S.mode = "local"; local = lsRead(); refreshLocal(); render();
+    S.mode = "local"; local = lsRead(); refreshLocal(); render(); maybeSeed();
+  }
+  // First open: load your budget for the current month so the app is ready to use.
+  let seeded = false;
+  function maybeSeed() {
+    if (seeded || !S.plansLoaded || S.readOnly || S.slow) return;
+    seeded = true;
+    if (Object.keys(S.plans).length === 0) savePlan(keyOf(new Date()), JSON.parse(JSON.stringify(STARTER))).then(render);
   }
 
   function writeFailed(e) {
@@ -335,7 +382,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     render();
   }
   async function savePlan(key, plan) {
-    const body = { income: plan.income, categories: plan.categories, updatedAt: new Date().toISOString() };
+    const body = { income: plan.income, categories: plan.categories, uniDays: plan.uniDays || [2, 3, 4], updatedAt: new Date().toISOString() };
     if (S.mode === "cloud") { try { await db.doc("months/" + key).set(body); return true; } catch (e) { writeFailed(e); return false; } }
     local.months[key] = body; lsWrite(); refreshLocal(); return true;
   }
@@ -360,7 +407,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     return `<section class="card"><h2>No budget for ${monthName(S.month)} yet</h2>
       <p class="muted">When your money arrives, set the month's plan: how much came in and where each lira goes.</p>
       <div class="btns">${pk ? `<button class="btn" data-act="copy-plan" data-from="${pk}">Copy ${monthName(pk)}'s plan</button>` : ""}
-      <button class="btn ${pk ? "ghost" : ""}" data-act="starter">Start from the 36,000 ₺ template</button></div></section>`;
+      <button class="btn ${pk ? "ghost" : ""}" data-act="starter">Start from my budget (${fmt(STARTER.income)})</button></div></section>`;
   }
 
   function renderToday() {
@@ -386,15 +433,15 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
       heroSub = `${fmt(r.flexBudget)} for day-to-day spending over ${r.dim} days`;
       meter = 0;
     }
-    const neg = r.isCurrent ? r.todayLeft < 0 : r.incomeLeft < 0;
+    const neg = r.isCurrent ? r.todayLeft < -0.005 : r.incomeLeft < 0;
     const order = { fixed: 0, need: 1, want: 2, saving: 3 };
     const cats = r.cats.slice().sort((a, b) => order[a.type] - order[b.type]);
     const catHtml = cats.map((c) => {
       const w = Math.min(100, Math.round(c.pct * 100));
       const showPace = (c.type === "need" || c.type === "want") && r.isCurrent;
       return `<div class="cat">
-        <div class="cat-head"><span class="cat-name">${esc(c.name)}<span class="cat-type">${TYPES[c.type]}${c.oneOff ? " · this month only" : ""}</span></span>
-          <span class="pill ${c.tone}">${c.status}</span></div>
+        <div class="cat-head"><span class="cat-name">${esc(c.name)}<span class="cat-type">${TYPES[c.type]}${c.uni ? " · uni days" : ""}${c.oneOff ? " · this month only" : ""}</span></span>
+          <span style="display:flex;gap:6px;align-items:center"><span class="pill ${c.tone}">${c.status}</span>${S.readOnly ? "" : `<button class="plus" data-act="quick" data-cat="${esc(c.id)}" aria-label="Add a spend to ${esc(c.name)}">+</button>`}</span></div>
         <div class="bar ${c.tone}"><i style="width:${w}%"></i>${showPace ? `<span class="pace" style="left:${Math.round(r.frac * 100)}%" title="Where you should be today"></span>` : ""}</div>
         <div class="cat-foot num"><span>${fmt(c.spent)} of ${fmt(c.budget)}</span><span class="cat-left" style="color:${c.left < 0 ? "var(--bad)" : "var(--ink)"}">${c.left < 0 ? fmt(-c.left) + " over" : fmt(c.left) + " left"}</span></div>
       </div>`;
@@ -411,11 +458,45 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
           <div><small>Remaining</small><strong>${fmt(r.incomeLeft)}</strong></div>
         </div>
       </section>
+      ${bufferCard(r)}
+      ${uniCard(r)}
       <section class="card"><h2>Where it's going wrong</h2>
         <ul class="insights">${insights(r).map((i) => `<li class="${i.tone}"><span>${i.text}</span></li>`).join("")}</ul></section>
       <section class="card"><h2>Budgets <em class="num">${fmt(r.incomeLeft)} left</em></h2><div class="cats">${catHtml}</div>
-        ${r.isCurrent ? `<p class="muted">The thin line on each bar marks where you should be today.</p>` : ""}</section>
+        <p class="muted">Tap <b>+</b> to log a spend in that category.${r.isCurrent ? " The thin line on each bar marks where you should be today." : ""}</p></section>
       ${chart(r)}`;
+  }
+
+  function bufferCard(r) {
+    if (r.buffer <= 0 && r.bufferSpent <= 0 && r.overflow <= 0) return "";
+    const used = r.bufferSpent + r.overflow;
+    const w = r.buffer > 0 ? Math.min(100, Math.round((used / r.buffer) * 100)) : 100;
+    const tone = r.bufferLeft < 0 ? "bad" : r.bufferLeft < r.buffer * 0.25 ? "warn" : "good";
+    const sub = r.isCurrent ? `Up to <b>${fmt(r.bufferPerDay)}</b> a day for ${r.daysLeft} ${r.daysLeft === 1 ? "day" : "days"}${r.bufferToday > 0 ? ` · ${fmt(r.bufferToday)} used today` : ""}`
+      : r.isFuture ? `${fmt(r.bufferPerDay)} a day over ${r.dim} days` : `${fmt(used)} used this month`;
+    return `<section class="card"><h2>Buffer <em class="num">${fmt(r.buffer)} this month</em></h2>
+      <div class="split num"><div><div class="mid" style="color:var(--${tone === "good" ? "ink" : tone})">${fmt(r.bufferLeft)}</div><small class="muted">left in your buffer</small></div>
+        ${S.readOnly ? "" : `<button class="btn small" data-act="quick" data-cat="${BUFFER}">+ Use buffer</button>`}</div>
+      <div class="bar ${tone}"><i style="width:${w}%"></i></div>
+      <div class="cat-foot num"><span>${sub}</span></div>
+      ${r.overflow > 0 ? `<p class="muted">${fmt(r.overflow)} of it went to cover categories that went over budget.</p>` : ""}</section>`;
+  }
+
+  function uniCard(r) {
+    if (!r.uniCats.length || r.isPast) return "";
+    const [y, m] = S.month.split("-").map(Number);
+    const left = Math.max(0, r.uniBudget - r.uniSpent);
+    let head;
+    if (r.isUniToday) head = `Uni day today: <b>${fmt(Math.max(0, r.perUniDay - r.uniSpentToday))}</b> left of ${fmt(r.perUniDay)}`;
+    else if (r.uniLeftDates.length) { const d = new Date(y, m - 1, r.uniLeftDates[0]); head = `Next uni day: <b>${WD_LONG[d.getDay()]} ${d.getDate()}</b>`; }
+    else head = "No uni days left this month";
+    const chips = r.uniDates.map((d) => { const dt = new Date(y, m - 1, d); const done = r.isCurrent && d < r.day; const now = r.isCurrent && d === r.day;
+      return `<span class="chip ${done ? "done" : ""} ${now ? "now" : ""}">${WD[dt.getDay()]} ${d}</span>`; }).join("");
+    return `<section class="card"><h2>University <em class="num">${fmt(left)} left</em></h2>
+      <div class="split num"><div><div class="mid">${fmt(r.perUniDay)}</div><small class="muted">per uni day · ${r.uniLeftDates.length} uni ${r.uniLeftDates.length === 1 ? "day" : "days"} left (${r.uniDays.map((d) => WD[d]).join("–")})</small></div>
+        ${S.readOnly ? "" : `<button class="btn small" data-act="quick" data-cat="${esc(r.uniCats[0].id)}">+ Uni spend</button>`}</div>
+      <p class="muted" style="color:var(--ink)">${head}</p>
+      <div class="chips">${chips}</div></section>`;
   }
 
   function chart(r) {
@@ -444,7 +525,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
   function renderAdd() {
     const el = $("view-add");
     const keep = {};
-    if (!clearForm) ["f-amount", "f-cat", "f-note", "f-date", "f-wasted", "f-bulk"].forEach((id) => { const n = $(id); if (n) keep[id] = n.type === "checkbox" ? n.checked : n.value; });
+    if (!clearForm && !S.preCat) ["f-amount", "f-cat", "f-note", "f-date", "f-wasted", "f-bulk"].forEach((id) => { const n = $(id); if (n) keep[id] = n.type === "checkbox" ? n.checked : n.value; });
     clearForm = false;
     const p = plan();
     if (!S.plansLoaded) { el.innerHTML = `<section class="card"><h2>Loading…</h2></section>`; return; }
@@ -454,9 +535,9 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     const groups = ["need", "want", "fixed", "saving"].map((t) => {
       const cs = p.categories.filter((c) => c.type === t);
       return cs.length ? `<optgroup label="${TYPES[t]}">${cs.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>` : "";
-    }).join("");
+    }).join("") + `<optgroup label="Extra"><option value="${BUFFER}">Buffer (unplanned spend)</option></optgroup>`;
     const exps = S.expenses.slice().sort((a, b) => (b.date + (b.at || "")).localeCompare(a.date + (a.at || "")));
-    const names = Object.fromEntries(p.categories.map((c) => [c.id, c.name]));
+    const names = Object.assign(Object.fromEntries(p.categories.map((c) => [c.id, c.name])), { [BUFFER]: "Buffer" });
     let lastDay = "", rows = "";
     exps.forEach((e) => {
       if (e.date !== lastDay) { lastDay = e.date; rows += `<li class="day-head" style="display:block">${new Date(e.date + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</li>`; }
@@ -467,7 +548,8 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     el.innerHTML = `
       <section class="card"><h2>Add a spend</h2>
         <form id="addForm">
-          <label for="f-amount">Amount (₺)<input id="f-amount" class="amount-input num" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+          <label for="f-amount">Amount (TL)<input id="f-amount" class="amount-input num" type="number" inputmode="decimal" min="0" step="any" placeholder="0" required></label>
+          <div class="chips">${[50, 100, 250, 500, 1000].map((v) => `<button type="button" class="chip btnchip" data-act="amt" data-v="${v}">${v}</button>`).join("")}</div>
           <label for="f-cat">Category<select id="f-cat">${groups}</select></label>
           <label for="f-note">What was it?<input id="f-note" type="text" placeholder="e.g. Migros, bus card, coffee" maxlength="80"></label>
           <label for="f-date">Date<input id="f-date" type="date" value="${defDate}" min="${S.month}-01" max="${S.month}-${pad(compute(p, [], S.month, now).dim)}"></label>
@@ -478,6 +560,7 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
       <section class="card"><h2>${monthName(S.month)} spending <em class="num">${fmt(sum(exps, (e) => e.amount))}</em></h2>
         ${exps.length ? `<ul class="list num">${rows}</ul>` : `<p class="muted">Nothing logged yet. Every spend you add shows up here and updates your daily allowance.</p>`}</section>`;
     Object.keys(keep).forEach((id) => { const n = $(id); if (!n) return; if (n.type === "checkbox") n.checked = keep[id]; else if (id !== "f-cat" || [...n.options].some((o) => o.value === keep[id])) n.value = keep[id]; });
+    if (S.preCat) { const sel = $("f-cat"); if ([...sel.options].some((o) => o.value === S.preCat)) sel.value = S.preCat; S.preCat = null; setTimeout(() => { const f = $("f-amount"); if (f) f.focus(); }, 50); }
   }
 
   function renderPlan() {
@@ -486,31 +569,39 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     if (!S.draft) {
       const p = plan();
       if (!p) { el.innerHTML = setupCard(); return; }
-      S.draft = JSON.parse(JSON.stringify({ income: p.income, categories: p.categories }));
+      S.draft = JSON.parse(JSON.stringify({ income: p.income, categories: p.categories, uniDays: p.uniDays || [2, 3, 4] }));
     }
     const d = S.draft;
     const allocated = sum(d.categories, (c) => Number(c.budget) || 0);
     const diff = (Number(d.income) || 0) - allocated;
-    const tone = diff === 0 ? "good" : diff > 0 ? "warn" : "bad";
+    const tone = diff >= 0 ? "good" : "bad";
+    const uniDays = d.uniDays || [2, 3, 4];
     const rows = d.categories.map((c, i) => `
       <div class="plan-row">
         <input id="p-name-${i}" type="text" value="${esc(c.name)}" data-i="${i}" data-f="name" aria-label="Category name">
         <input id="p-budget-${i}" class="num" type="number" inputmode="decimal" min="0" value="${c.budget}" data-i="${i}" data-f="budget" aria-label="Budget for ${esc(c.name)}">
         <div class="wide"><select id="p-type-${i}" data-i="${i}" data-f="type" aria-label="Type">${Object.keys(TYPES).map((t) => `<option value="${t}" ${t === c.type ? "selected" : ""}>${TYPES[t]}</option>`).join("")}</select>
         <button class="del" type="button" data-act="rm-cat" data-i="${i}">Remove</button></div>
+        <label class="check wide" for="p-uni-${i}" style="font-size:13px"><input id="p-uni-${i}" type="checkbox" style="accent-color:var(--accent)" data-i="${i}" data-f="uni" ${c.uni ? "checked" : ""}> University: spread over uni days only</label>
         <label class="check wide" for="p-once-${i}" style="font-size:13px"><input id="p-once-${i}" type="checkbox" data-i="${i}" data-f="oneOff" ${c.oneOff ? "checked" : ""}> This month only (left out when copying to next month)</label>
       </div>`).join("");
     el.innerHTML = `
       <section class="card"><h2>${monthName(S.month)} plan</h2>
         <div class="form">
-          <label for="p-income">Money received this month (₺)<input id="p-income" class="amount-input num" type="number" inputmode="decimal" min="0" value="${d.income}" data-f="income"></label>
-          <div class="alloc ${tone} num" id="allocBox"><span>Given a job: ${fmt(allocated)}</span><span>${diff === 0 ? "Every lira has a job" : diff > 0 ? fmt(diff) + " unassigned" : fmt(-diff) + " too much"}</span></div>
-          <p class="muted"><b>Fixed bill</b>: rent, utilities, paid once. <b>Need</b> and <b>Want</b>: day-to-day spending; these make up your daily allowance. <b>Savings</b>: money you put aside.</p>
+          <label for="p-income">Money available this month (TL)<input id="p-income" class="amount-input num" type="number" inputmode="decimal" min="0" value="${d.income}" data-f="income"></label>
+          <div class="alloc ${tone} num" id="allocBox">${allocText(allocated, diff)}</div>
+          <p class="muted"><b>Fixed bill</b>: rent, utilities, paid once. <b>Need</b> and <b>Want</b>: day-to-day spending; these make up your daily allowance. <b>Savings</b>: money you put aside. Anything not given to a category is your <b>buffer</b>.</p>
+          <div class="form" style="gap:6px"><span style="font-size:13px;font-weight:600;color:var(--muted)">University days</span>
+            <div class="chips">${[1, 2, 3, 4, 5, 6, 0].map((wd) => `<label class="chip pick ${uniDays.includes(wd) ? "on" : ""}" for="p-wd-${wd}"><input id="p-wd-${wd}" type="checkbox" data-f="uniday" data-wd="${wd}" ${uniDays.includes(wd) ? "checked" : ""}>${WD[wd]}</label>`).join("")}</div></div>
           <div class="plan-rows">${rows}</div>
           <div class="btns"><button class="btn ghost small" type="button" data-act="add-cat">+ Add category</button></div>
           <div class="btns"><button class="btn" type="button" data-act="save-plan" ${S.readOnly ? "disabled" : ""}>Save plan</button>
           <button class="btn ghost" type="button" data-act="reset-draft">Discard changes</button></div>
         </div></section>`;
+  }
+
+  function allocText(allocated, diff) {
+    return `<span>Planned: ${fmt(allocated)}</span><span>${diff >= 0 ? "Buffer: " + fmt(diff) : fmt(-diff) + " more than you have"}</span>`;
   }
 
   function render() {
@@ -539,14 +630,17 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
   document.addEventListener("click", async (ev) => {
     const b = ev.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act;
-    if (act === "copy-plan") { const src = S.plans[b.dataset.from]; S.draft = JSON.parse(JSON.stringify({ income: src.income, categories: src.categories.filter((c) => !c.oneOff) })); location.hash = "plan"; go("plan"); }
+    if (act === "copy-plan") { const src = S.plans[b.dataset.from]; S.draft = JSON.parse(JSON.stringify({ income: src.income, uniDays: src.uniDays || [2, 3, 4], categories: src.categories.filter((c) => !c.oneOff) })); location.hash = "plan"; go("plan"); }
+    if (act === "quick") { S.preCat = b.dataset.cat; clearForm = true; if (location.hash === "#add") go("add"); else location.hash = "add"; }
+    if (act === "amt") { const f = $("f-amount"); if (f) { f.value = b.dataset.v; f.focus(); } }
     if (act === "starter") { S.draft = JSON.parse(JSON.stringify(STARTER)); location.hash = "plan"; go("plan"); }
     if (act === "add-cat") { S.draft.categories.push({ id: "c-" + uid(), name: "New category", type: "need", budget: 0 }); renderPlan(); }
     if (act === "rm-cat") { S.draft.categories.splice(Number(b.dataset.i), 1); renderPlan(); }
     if (act === "reset-draft") { S.draft = null; renderPlan(); }
     if (act === "save-plan") {
       const d = S.draft;
-      d.categories = d.categories.filter((c) => c.name.trim()).map((c) => Object.assign({ id: c.id, name: c.name.trim(), type: c.type, budget: Math.max(0, Number(c.budget) || 0) }, c.oneOff ? { oneOff: true } : {}));
+      d.categories = d.categories.filter((c) => c.name.trim()).map((c) => Object.assign({ id: c.id, name: c.name.trim(), type: c.type, budget: Math.max(0, Number(c.budget) || 0) }, c.oneOff ? { oneOff: true } : {}, c.uni ? { uni: true } : {}));
+      d.uniDays = (d.uniDays && d.uniDays.length ? d.uniDays : [2, 3, 4]).slice().sort();
       d.income = Math.max(0, Number(d.income) || 0);
       if (await savePlan(S.month, d)) { S.draft = null; toast("Plan saved for " + monthName(S.month)); location.hash = "today"; go("today"); }
     }
@@ -559,11 +653,12 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
   document.addEventListener("input", (ev) => {
     const t = ev.target; if (!S.draft || !t.dataset.f || !t.closest("#view-plan")) return;
     if (t.dataset.f === "income") S.draft.income = t.value;
+    else if (t.dataset.f === "uniday") { const wd = Number(t.dataset.wd); const set = new Set(S.draft.uniDays || [2, 3, 4]); t.checked ? set.add(wd) : set.delete(wd); S.draft.uniDays = [...set]; t.parentElement.classList.toggle("on", t.checked); return; }
     else S.draft.categories[Number(t.dataset.i)][t.dataset.f] = t.type === "checkbox" ? t.checked : t.value;
     const allocated = sum(S.draft.categories, (c) => Number(c.budget) || 0);
     const diff = (Number(S.draft.income) || 0) - allocated;
     const box = $("allocBox");
-    if (box) { box.className = "alloc num " + (diff === 0 ? "good" : diff > 0 ? "warn" : "bad"); box.innerHTML = `<span>Given a job: ${fmt(allocated)}</span><span>${diff === 0 ? "Every lira has a job" : diff > 0 ? fmt(diff) + " unassigned" : fmt(-diff) + " too much"}</span>`; }
+    if (box) { box.className = "alloc num " + (diff >= 0 ? "good" : "bad"); box.innerHTML = allocText(allocated, diff); }
   });
 
   document.addEventListener("submit", async (ev) => {
@@ -575,8 +670,9 @@ input[type=number], input[type=text], input[type=date], select { width: 100%; mi
     const cat = $("f-cat").value;
     const e = { month: date.slice(0, 7), date, amount, cat, note: $("f-note").value.trim(), wasted: $("f-wasted").checked, bulk: $("f-bulk").checked, at: new Date().toISOString() };
     if (await addExpense(e)) {
-      const name = (plan().categories.find((c) => c.id === cat) || {}).name || "budget";
-      toast(`Added ${fmt(amount)} to ${name}`);
+      const r = compute(plan(), S.expenses, S.month, new Date());
+      if (cat === BUFFER) toast(`Used ${fmt(amount)} from buffer · ${fmt(r.bufferLeft)} left`);
+      else { const c = r.cats.find((x) => x.id === cat); toast(c ? `Added ${fmt(amount)} to ${c.name} · ${c.left < 0 ? fmt(-c.left) + " over" : fmt(c.left) + " left"}` : `Added ${fmt(amount)}`); }
       clearForm = true; render(); const f = $("f-amount"); if (f) f.focus();
     }
   });
