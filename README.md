@@ -1,4 +1,4 @@
-# Lira Ledger
+# Junaid Budgeter
 
 A monthly budget manager in Turkish lira, preloaded with my budget (45,017.24 TL: 42,650 TL planned, 2,367.24 TL buffer). Tap **+** on any category to log a spend; the **Buffer** card shows what is left and how much a day you can use; the **University** card spreads the uni budget over Tue–Thu only. Each month:
 
