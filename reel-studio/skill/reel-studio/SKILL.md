@@ -54,3 +54,12 @@ Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @font
 - On the Mac: `mkdir -p ~/Desktop/PaperHistory && cd ~/Desktop/PaperHistory && curl -sfLO "https://raw.githubusercontent.com/victuspk/Prologie-/claude/github-repo-review-j3xaa2/reel-studio/deliveries/<slug>.mp4"` (same for .txt), then
   `osascript -e 'display notification "<title> — caption and pinned comment are in the .txt" with title "Paper History: new video ready" sound name "Glass"'`.
 - Also SendUserFile the MP4 + UPLOAD.md, and commit the episode sources to `reel-studio/episodes/<nnn>-<slug>/`.
+
+## v3 look (creator feedback, Dec 3): more hook, longer, cinematic motion
+- **Length 70–85 s** (a full minute+), script 240–260 words; real drama: stakes in the first line, a ritual/quote line, a "part almost nobody knows" twist, a loop ending.
+- **Voice matches the story**: male `bm_george` / `am_onyx` for epic survival/war, female `af_heart` / `bf_emma` for tender stories (`"voice"` in video.json).
+- **Parallax backgrounds** (`kit/fx.js`): ask ChatGPT for a full 9:16 far layer (sky/storm) PLUS 16:9 cut-out strips on green (mountains, ice/ground, waves). Draw `skyLayer/stars/aurora/rays` BEFORE `cam()` (they stay far), strips/characters AFTER (they move with the camera). `strip()` sways/bobs; boats sit between two wave strips.
+- **Living FX**: `snow` (3 depths), `aurora`, `rays`, `vignette`, kit `rain`; flashes for lightning.
+- **Maps**: `slapIn` the map, `glowPin` (pulsing rings + label tag), `glowRoute` (glowing line + travelling spark) and a ship/boat icon riding the route (`along()` helper in episode 008).
+- Characters with arms (pins) that wave/point; heads swap on story beats.
+- Free ChatGPT can take ~5 min per image: run batches of at most 3–5 (background jobs stop after 30 min); gen.sh waits until ChatGPT is idle and finds the tab by URL. Always LOOK at each PNG (a slow answer can shift files by one).

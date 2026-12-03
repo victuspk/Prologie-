@@ -13,6 +13,7 @@ const all = feature(topo, topo.objects.countries).features;
 const [a, b, c, d] = bbox.split(",").map(Number);
 const box = { type: "Polygon", coordinates: [[[a, b], [a, d], [c, d], [c, b], [a, b]]] };
 const proj = geoMercator().fitSize([+W, +H], box);
+proj.clipExtent([[-60, -60], [+W + 60, +H + 60]]);
 const path = geoPath(proj);
 const want = Object.fromEntries(spec.split(";").filter(Boolean).map((s) => { const [id, name, color] = s.split(":"); return [id, { name, color }]; }));
 const near = (g) => { const [lon, lat] = geoCentroid(g); return lon > a - 12 && lon < c + 12 && lat > b - 10 && lat < d + 10; };
@@ -20,7 +21,8 @@ const countries = [], others = [];
 for (const f of all) {
   const geo = f.geometry; if (!geo) continue;
   const polys = geo.type === "MultiPolygon" ? geo.coordinates : [geo.coordinates];
-  const keep = polys.map((co) => ({ type: "Polygon", coordinates: co })).filter((p) => near(p) && path.area(p) > 20);
+  const wanted = !!want[String(f.id)];
+  const keep = polys.map((co) => ({ type: "Polygon", coordinates: co })).filter((p) => (wanted || near(p)) && path.area(p) > 20 && path.area(p) < 1e9);
   if (!keep.length) continue;
   const ds = keep.map((p) => path(p));
   const w = want[String(f.id)];

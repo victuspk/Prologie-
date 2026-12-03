@@ -66,9 +66,9 @@ export function stamp(s, text, { x = 540, y = 640, at, out, size = 150, color = 
   }));
   sfx(s, 'paper_slap', at, 0.6);
 }
-export function counter(s, { from, to, x = 540, y = 640, at, dur = 1.1, size = 150 }) {
+export function counter(s, { from, to, x = 540, y = 640, at, out, dur = 1.1, size = 150 }) {
   y = Math.max(y, 640);
-  s.draw({ at, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx, life) => s.short.screen(() => {
+  s.draw({ at, out, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx, life) => s.short.screen(() => {
     const v = Math.round(from + (to - from) * Math.min(1, life.local / dur) ** 0.7);
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.04);
     ctx.font = `${size}px ${F_SHOUT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
