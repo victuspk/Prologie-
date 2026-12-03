@@ -1,0 +1,227 @@
+{
+  "hash": "5f0e70706f0dac0d",
+  "speech": "3fdff8a25314a806",
+  "check": 5,
+  "id": "rescue",
+  "duration": 7.938,
+  "words": [
+    {
+      "text": "Four",
+      "spoken": "Four",
+      "start": 0,
+      "end": 0.14,
+      "matched": true
+    },
+    {
+      "text": "months",
+      "spoken": "months",
+      "start": 0.14,
+      "end": 0.28,
+      "matched": true
+    },
+    {
+      "text": "later,",
+      "spoken": "later,",
+      "start": 0.28,
+      "end": 0.62,
+      "matched": true
+    },
+    {
+      "text": "a",
+      "spoken": "a",
+      "start": 0.96,
+      "end": 1.01,
+      "matched": true
+    },
+    {
+      "text": "ship",
+      "spoken": "ship",
+      "start": 1,
+      "end": 1.2,
+      "matched": true
+    },
+    {
+      "text": "appeared.",
+      "spoken": "appeared.",
+      "start": 1.2,
+      "end": 1.56,
+      "matched": true
+    },
+    {
+      "text": "Shackleton",
+      "spoken": "Shackleton",
+      "start": 1.865,
+      "end": 2.185,
+      "matched": true
+    },
+    {
+      "text": "stood",
+      "spoken": "stood",
+      "start": 2.185,
+      "end": 2.485,
+      "matched": true
+    },
+    {
+      "text": "in",
+      "spoken": "in",
+      "start": 2.485,
+      "end": 2.685,
+      "matched": true
+    },
+    {
+      "text": "the",
+      "spoken": "the",
+      "start": 2.685,
+      "end": 2.765,
+      "matched": true
+    },
+    {
+      "text": "bow,",
+      "spoken": "bow,",
+      "start": 2.765,
+      "end": 2.985,
+      "matched": true
+    },
+    {
+      "text": "counting.",
+      "spoken": "counting.",
+      "start": 3.265,
+      "end": 3.605,
+      "matched": true
+    },
+    {
+      "text": "\"Are",
+      "spoken": "\"Are",
+      "start": 3.869,
+      "end": 3.989,
+      "matched": true
+    },
+    {
+      "text": "you",
+      "spoken": "you",
+      "start": 3.989,
+      "end": 4.109,
+      "matched": true
+    },
+    {
+      "text": "all",
+      "spoken": "all",
+      "start": 4.109,
+      "end": 4.269,
+      "matched": true
+    },
+    {
+      "text": "well?\"",
+      "spoken": "well?\"",
+      "start": 4.269,
+      "end": 4.529,
+      "matched": true
+    },
+    {
+      "text": "\"All",
+      "spoken": "\"All",
+      "start": 4.859,
+      "end": 5.019,
+      "matched": true
+    },
+    {
+      "text": "safe!",
+      "spoken": "safe!",
+      "start": 5.019,
+      "end": 5.319,
+      "matched": true
+    },
+    {
+      "text": "All",
+      "spoken": "All",
+      "start": 5.698,
+      "end": 5.858,
+      "matched": true
+    },
+    {
+      "text": "well!\"",
+      "spoken": "well!\"",
+      "start": 5.858,
+      "end": 6.118,
+      "matched": true
+    },
+    {
+      "text": "Not",
+      "spoken": "Not",
+      "start": 6.478,
+      "end": 6.618,
+      "matched": true
+    },
+    {
+      "text": "one",
+      "spoken": "one",
+      "start": 6.618,
+      "end": 6.818,
+      "matched": true
+    },
+    {
+      "text": "man",
+      "spoken": "man",
+      "start": 6.818,
+      "end": 7.058,
+      "matched": true
+    },
+    {
+      "text": "was",
+      "spoken": "was",
+      "start": 7.058,
+      "end": 7.418,
+      "matched": true
+    },
+    {
+      "text": "lost.",
+      "spoken": "lost.",
+      "start": 7.418,
+      "end": 7.678,
+      "matched": true
+    }
+  ],
+  "marks": {
+    "sail": 0,
+    "count": 1.865,
+    "shout": 3.869,
+    "reply": 4.859,
+    "none": 6.478
+  },
+  "chunks": [
+    {
+      "start": 0,
+      "end": 1.795,
+      "text": "Four months later, a ship appeared."
+    },
+    {
+      "start": 1.865,
+      "end": 3.8,
+      "text": "Shackleton stood in the bow, counting."
+    },
+    {
+      "start": 3.869,
+      "end": 4.789,
+      "text": "\"Are you all well?\""
+    },
+    {
+      "start": 4.859,
+      "end": 5.629,
+      "text": "\"All safe!"
+    },
+    {
+      "start": 5.698,
+      "end": 6.408,
+      "text": "All well!\""
+    },
+    {
+      "start": 6.478,
+      "end": 7.938,
+      "text": "Not one man was lost."
+    }
+  ],
+  "transcript": "Four months later, a ship appeared. Shackleton stood in the bow, counting. Are you all well? All safe. All well. Not one man was lost.",
+  "matchRate": 1,
+  "unmatched": [],
+  "nearly": []
+}

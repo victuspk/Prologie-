@@ -1,0 +1,92 @@
+{
+  "hash": "5ca3aea49d607472",
+  "speech": "6f6c86c9e4841b1a",
+  "check": 5,
+  "id": "end",
+  "duration": 2.535,
+  "words": [
+    {
+      "text": "The",
+      "spoken": "The",
+      "start": 0,
+      "end": 0.1,
+      "matched": true
+    },
+    {
+      "text": "ship",
+      "spoken": "ship",
+      "start": 0.1,
+      "end": 0.28,
+      "matched": true
+    },
+    {
+      "text": "was",
+      "spoken": "was",
+      "start": 0.28,
+      "end": 0.48,
+      "matched": true
+    },
+    {
+      "text": "lost.",
+      "spoken": "lost.",
+      "start": 0.48,
+      "end": 0.76,
+      "matched": true
+    },
+    {
+      "text": "But",
+      "spoken": "But",
+      "start": 1.155,
+      "end": 1.235,
+      "matched": true
+    },
+    {
+      "text": "the",
+      "spoken": "the",
+      "start": 1.235,
+      "end": 1.315,
+      "matched": true
+    },
+    {
+      "text": "promise",
+      "spoken": "promise",
+      "start": 1.315,
+      "end": 1.575,
+      "matched": true
+    },
+    {
+      "text": "was",
+      "spoken": "was",
+      "start": 1.575,
+      "end": 1.995,
+      "matched": true
+    },
+    {
+      "text": "kept.",
+      "spoken": "kept.",
+      "start": 1.995,
+      "end": 2.295,
+      "matched": true
+    }
+  ],
+  "marks": {
+    "kept": 0,
+    "promise2": 1.155
+  },
+  "chunks": [
+    {
+      "start": 0,
+      "end": 1.085,
+      "text": "The ship was lost."
+    },
+    {
+      "start": 1.155,
+      "end": 2.535,
+      "text": "But the promise was kept."
+    }
+  ],
+  "transcript": "The ship was lost. But the promise was kept.",
+  "matchRate": 1,
+  "unmatched": [],
+  "nearly": []
+}
