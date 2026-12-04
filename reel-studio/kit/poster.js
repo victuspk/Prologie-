@@ -66,13 +66,14 @@ export function stamp(s, text, { x = 540, y = 640, at, out, size = 150, color = 
   }));
   sfx(s, 'paper_slap', at, 0.6);
 }
-export function counter(s, { from, to, x = 540, y = 640, at, out, dur = 1.1, size = 150 }) {
+export function counter(s, { from, to, x = 540, y = 640, at, out, dur = 1.1, size = 150, pre = '', suf = '', comma = false }) {
   y = Math.max(y, 640);
-  s.draw({ at, out, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: size * 3, h: size * 1.2 } }, (ctx, life) => s.short.screen(() => {
+  s.draw({ at, out, enter: 'pop', dur: 0.2, camera: false, box: { x, y, w: Math.min(1000, size * 6), h: size * 1.2 } }, (ctx, life) => s.short.screen(() => {
     const v = Math.round(from + (to - from) * Math.min(1, life.local / dur) ** 0.7);
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.04);
     ctx.font = `${size}px ${F_SHOUT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 14; ctx.strokeStyle = CARD; ctx.strokeText(String(v), 0, 0); ctx.fillStyle = RED; ctx.fillText(String(v), 0, 0); ctx.restore();
+    const txt = pre + (comma ? v.toLocaleString('en-US') : String(v)) + suf;
+    ctx.lineWidth = 14; ctx.strokeStyle = CARD; ctx.strokeText(txt, 0, 0); ctx.fillStyle = RED; ctx.fillText(txt, 0, 0); ctx.restore();
   }));
 }
 export function overlay(s, color, { at, out, enter = 'fade', dur = 0.3 } = {}) {

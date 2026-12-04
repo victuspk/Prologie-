@@ -135,3 +135,13 @@ export function vignette(s, { at = -1, out, alpha = 0.45 } = {}) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, s.full.w, s.full.h);
   }));
 }
+
+// An endlessly scrolling strip (road, forest, crowd) for travelling shots: two copies wrap around.
+// speed = pixels/second to the left (negative = right). Draw after cam() like strip().
+export function loopStrip(s, part, { y, w = 1700, at = -1, out, speed = 300, bob = 0, bobSpeed = 1.2, opacity, phase = 0 } = {}) {
+  const h = part.h * w / part.w, t0 = typeof at === 'number' ? Math.max(0, at) : s.time(at);
+  const off = (((s.t - t0) * speed) % w + w) % w;
+  for (let k = -1; k <= 1; k++) {
+    s.image(part.src, { x: 540 + k * (w - 4) - off, y: y - h / 2 + Math.sin(s.t * bobSpeed + phase) * bob, w, h, frame: 'none', shadow: false, radius: 0, at, out, enter: 'none', sfx: false, camera: false, overlap: true, opacity });
+  }
+}
