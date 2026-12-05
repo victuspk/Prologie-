@@ -63,3 +63,5 @@ Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @font
 - **Maps**: `slapIn` the map, `glowPin` (pulsing rings + label tag), `glowRoute` (glowing line + travelling spark) and a ship/boat icon riding the route (`along()` helper in episode 008).
 - Characters with arms (pins) that wave/point; heads swap on story beats.
 - Free ChatGPT can take ~5 min per image: run batches of at most 3–5 (background jobs stop after 30 min); gen.sh waits until ChatGPT is idle and finds the tab by URL. Always LOOK at each PNG (a slow answer can shift files by one).
+- **Viral checklist (research, Dec 2026):** pick "sounds fake but isn't" true stories, ordinary people in extraordinary situations, bizarre or dark events; hook inside 3 s; 70–85 s; OPEN ON A BIG MOVE (e.g. camera starts at zoom 2.2 on a face and pulls out by 0.7 s, title slammed in with jolt + flash): om qa flags a "flat opening" otherwise.
+- Never flip a rig with `scale: -1` (it turns it upside down); keep puppets facing front.

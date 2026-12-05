@@ -148,6 +148,11 @@
       "emotion": "loyalty",
       "status": "todo",
       "check": true
+    },
+    {
+      "id": "onoda",
+      "title": "Hiroo Onoda: the war that never ended",
+      "status": "made"
     }
   ]
 }
