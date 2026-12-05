@@ -3,11 +3,11 @@ import P from './assets/parts.js';
 import { INK, RED, FULL, twos, img, sfx, pageFrame, caption, titleCard, stamp, counter, rain, cam, printedMap, mp, subs } from './poster.js';
 import { skyLayer, rays, strip, loopStrip, glowRoute, glowPin, slapIn, vignette } from './fx.js';
 
-const FEET = 1760, GOLD = '#F2C14E', BLUE = '#2F7FD8';
+const FEET = 1810, GOLD = '#F2C14E', BLUE = '#2F7FD8';
 
 // ---------- Juliane rig (sheet pins; body centre = feet - 349) ----------
 // heads: calm | glasses | scared | hurt | relief ; arms(t) -> { l, r } degrees (l + = out, r - = out)
-function girl(s, { x, feet = FEET, k = 0.74, heads = [['calm', -1, 999]], arms = null, walk = 0, at = -1, out, enter = 'none', rot = 0 }) {
+function girl(s, { x, feet = FEET, k = 0.86, heads = [['calm', -1, 999]], arms = null, walk = 0, at = -1, out, enter = 'none', rot = 0 }) {
   const G = P.jk, o = { at, out }, t = twos(s.t);
   const bob = -Math.abs(Math.sin(t * 6)) * 18 * walk + Math.sin(s.t * 1.8) * 3;
   const a = (arms && arms(s.t)) || { l: 4 + Math.sin(s.t * 1.4 + x) * 3, r: -4 - Math.sin(s.t * 1.4 + x) * 3 };
@@ -24,7 +24,7 @@ function girl(s, { x, feet = FEET, k = 0.74, heads = [['calm', -1, 999]], arms =
 // girl strapped in the seat row, spinning through the air (pivot = middle of the seats)
 function falling(s, { x, y, k = 0.6, spin = 0, heads = [['scared', -1, 999]], at = -1, out }) {
   s.group({ x, y, scale: k, rotate: spin, at, out }, () => {
-    img(s, P.props.seats, 0, -40, { at, out, w: 760, h: 522 });
+    img(s, P.props.seats, 0, -40, { at, out, w: 760, h: 570 });
     girl(s, { x: 0, feet: 470, k: 1, heads, at, out, arms: (t) => ({ l: 120 + Math.sin(t * 9) * 20, r: -120 - Math.sin(t * 8) * 20 }) });
   });
 }
@@ -34,14 +34,15 @@ function piece(s, name, { x, y, h, at, out, enter = 'pop', rotate = 0, opacity, 
 }
 const person = (s, n, x, o = {}) => { const h = o.h ?? 600; piece(s, n, { x, y: (o.feet ?? FEET) - h / 2, h, enter: 'none', ...o }); };
 function ground(s, y0, { at = -1, out, color = ['#3E5A2C', '#22351A'] } = {}) {
+  return; // the new backgrounds have their own forest floor
   s.draw({ at, out, camera: false, overlap: true, box: { x: 540, y: (y0 + 2100) / 2, w: 1600, h: 2100 - y0 } }, (ctx) => {
     const g = ctx.createLinearGradient(0, y0, 0, 2100); g.addColorStop(0, color[0]); g.addColorStop(1, color[1]);
     ctx.fillStyle = g; ctx.fillRect(-300, y0, 1680, 2100 - y0);
   });
 }
-const leavesFront = (s, o = {}) => strip(s, P.props.leaves, { y: 2080, w: 1900, sway: 40, bob: 6, bobSpeed: 0.9, ...o });
-const leavesBack = (s, o = {}) => strip(s, P.props.leaves, { y: 1700, w: 1700, sway: 25, phase: 2, ...o });
-const river = (s, o = {}) => loopStrip(s, P.props.river, { y: 1940, w: 1900, speed: 90, bob: 5, ...o });
+const leavesFront = (s, o = {}) => strip(s, P.props.leaves, { y: 2170, w: 1900, sway: 40, bob: 6, bobSpeed: 0.9, ...o });
+const leavesBack = () => {};
+const river = (s, o = {}) => loopStrip(s, P.props.leaves, { y: 2150, w: 1900, speed: 240, bob: 5, ...o });
 // streaks rushing upward = falling fast
 function speedLines(s, { at = -1, out, count = 34, speed = 2600 } = {}) {
   s.draw({ at, out, camera: false, overlap: true, box: FULL(s) }, (ctx) => {
@@ -78,7 +79,7 @@ function fireflies(s, { at = -1, out, count = 26 } = {}) {
 const LABELS = [['PERU', 640, 1280, 52], ['BRAZIL', 930, 720, 34], ['ECUADOR', 300, 560, 30]];
 const SEAS = [['Pacific Ocean', 230, 1500]];
 // the brown river through the canopy picture (bg-canopy coordinates)
-const CANOPY_RIVER = [{ x: 787, y: 373 }, { x: 661, y: 626 }, { x: 506, y: 780 }, { x: 548, y: 977 }, { x: 633, y: 1188 }, { x: 675, y: 1399 }, { x: 605, y: 1610 }, { x: 562, y: 1900 }];
+const CANOPY_RIVER = [{ x: 580, y: 10 }, { x: 620, y: 120 }, { x: 510, y: 240 }, { x: 530, y: 360 }, { x: 650, y: 480 }, { x: 570, y: 600 }, { x: 460, y: 720 }, { x: 480, y: 840 }, { x: 590, y: 960 }, { x: 710, y: 1080 }, { x: 710, y: 1200 }, { x: 570, y: 1320 }, { x: 480, y: 1440 }, { x: 470, y: 1560 }, { x: 500, y: 1680 }, { x: 540, y: 1800 }, { x: 570, y: 1910 }];
 
 export default {
   hook(s) {
@@ -87,7 +88,7 @@ export default {
     rain(s, { at: 0, out: ld });
     speedLines(s, { out: ld });
     cam(s, [[0, 540, 760, 2.2, 0], [0.15, 540, 1000, 1.05, 0.6], ['#seat', 540, 1000, 1.2, 0.4], ['#lands', 540, 1300, 1.1, 0.01], ['#alive', 540, 1150, 1.45, 0.5]]);
-    falling(s, { x: 540 + Math.sin(s.t * 1.3) * 60, y: 1050 + Math.sin(s.t * 2) * 30, k: 0.62, spin: Math.sin(s.t * 1.6) * 28, out: ld });
+    falling(s, { x: 540 + Math.sin(s.t * 1.3) * 60, y: 1230 + Math.sin(s.t * 2) * 30, k: 0.62, spin: Math.sin(s.t * 1.6) * 28, out: ld });
     titleCard(s, 'SHE FELL 3 KM', 'AND LIVED', 'A TRUE STORY', { y: 560, at: 0.75, out: st });
     s.short.jolt(0.75); s.short.flash(0.75, { color: '#FFF6D8', alpha: 0.5 }); sfx(s, 'paper_slap', 0.75, 0.55); sfx(s, 'whoosh_fast', 0.1, 0.5);
     counter(s, { from: 3000, to: 0, suf: ' M', comma: true, x: 540, y: 560, at: st, out: ld, dur: 1.4, size: 130 });
@@ -118,24 +119,24 @@ export default {
     skyLayer(s, 'assets/bg-storm.png', { at: stm, zoom0: 1.1, zoom1: 1.25, dur: 6 });
     rain(s, { at: stm });
     const shake = s.t > lt ? Math.sin(s.t * 40) * 10 : Math.sin(s.t * 18) * 4;
-    piece(s, 'plane', { x: 1300 - (s.t - stm) * 230, y: 1000 + shake, h: 300, at: stm, out: en, enter: 'none', rotate: Math.sin(s.t * 3) * 4 });
+    piece(s, 'plane', { x: 1200 - (s.t - stm) * 190, y: 1000 + shake, h: 230, at: stm, out: en, enter: 'none', rotate: Math.sin(s.t * 3) * 4 });
     bolt(s, '#lightning', 620); bolt(s, lt + 0.5, 300);
     s.short.flash(lt, { color: '#FFFFFF', alpha: 0.8 }); s.short.jolt(lt);
     // inside: mother beside her
-    s.draw({ at: en, out: br, camera: false, overlap: true, box: FULL(s) }, (ctx) => { const g = ctx.createLinearGradient(0, 0, 0, s.full.h); g.addColorStop(0, '#3A3F4A'); g.addColorStop(1, '#1D2028'); ctx.fillStyle = g; ctx.fillRect(0, 0, s.full.w, s.full.h); });
+    skyLayer(s, 'assets/bg-cabin.png', { at: en, out: br, zoom0: 1.1, zoom1: 1.2, dur: 3 });
+    s.short.flash(en + 1.2, { color: '#DDEEFF', alpha: 0.45 });
     s.group({ x: Math.sin(s.t * 30) * 6, y: 0, at: en, out: br }, () => {
-      img(s, P.props.seats, 540, 1350, { at: en, out: br, w: 1150, h: 790 });
-      person(s, 'mother', 330, { at: en, out: br, h: 900, feet: 2050 });
-      girl(s, { x: 720, feet: 2150, k: 0.95, at: en, out: br, heads: [['glasses', -1, en + 1.2], ['scared', en + 1.2, 999]] });
-      img(s, P.props.seats, 540, 1930, { at: en, out: br, w: 1350, h: 928 });
+      person(s, 'mother', 330, { at: en, out: br, h: 940, feet: 2030 });
+      girl(s, { x: 730, feet: 2120, k: 1.0, at: en, out: br, heads: [['glasses', -1, en + 1.2], ['scared', en + 1.2, 999]] });
+      img(s, P.props.seats, 540, 1980, { at: en, out: br, w: 1300, h: 975 });
     });
     caption(s, '"This is the end."', { x: 260, y: 560, at: en + 0.2, out: br, size: 54 });
     // the plane breaks apart
-    tint(s, '#22262E', { at: br, dur: 0.01 });
+    skyLayer(s, 'assets/bg-storm.png', { at: br, zoom0: 1.2, zoom1: 1.3, dur: 2 });
     rain(s, { at: br });
     const d = s.t - br;
-    piece(s, 'plane', { x: 540 + d * 60, y: 980 + d * d * 300, h: 300, at: br, enter: 'none', rotate: 18 + d * 40 });
-    piece(s, 'wing', { x: 600 - d * 420, y: 940 - d * 200 + d * d * 500, h: 220, at: br, enter: 'none', rotate: -d * 300 });
+    piece(s, 'plane', { x: 600 + d * 40, y: 900 + d * 160, h: 210, at: br, enter: 'none', rotate: 14 + d * 22 });
+    piece(s, 'wing', { x: 470 - d * 150, y: 880 - d * 60 + d * d * 120, h: 200, at: br, enter: 'none', rotate: -d * 160 });
     s.short.flash(br, { color: '#FFFFFF', alpha: 0.9 }); s.short.jolt(br);
     sfx(s, 'paper_slap', 0, 0.4); sfx(s, 'whoosh_fast', 0.8, 0.35); sfx(s, 'pop', 3.0, 0.35); sfx(s, 'storm', '#storm', 0.5); sfx(s, 'thunder', '#lightning', 0.65);
     sfx(s, 'heartbeat', '#end', 0.5); sfx(s, 'woodcrack', '#breaks', 0.6); sfx(s, 'paper_rip', br + 0.1, 0.5); sfx(s, 'wind', br, 0.5);
@@ -185,10 +186,10 @@ export default {
   water(s) {
     const ru = s.time('#rule'), fo = s.time('#follow'), rv = s.time('#rivers'), pe = s.time('#people');
     // memory: her father, in warm sepia
-    skyLayer(s, 'assets/bg-jungle.png', { out: rv, zoom0: 1.1, zoom1: 1.2 });
-    tint(s, 'rgba(150,105,40,0.35)', { out: rv, dur: 0.01 });
+    skyLayer(s, 'assets/bg-memory.png', { out: rv, zoom0: 1.05, zoom1: 1.15 });
+    tint(s, 'rgba(255,220,150,0.15)', { out: rv, dur: 0.01 });
     rays(s, { x: 700, y: 300, alpha: 0.2, out: rv });
-    cam(s, [[0, 540, 1200, 1.0, 0], [0.3, 640, 1050, 1.25, 0.8], ['#rule', 540, 1200, 1.1, 0.3], ['#follow', 540, 1200, 1.18, 0.3], ['#rivers', 600, 900, 1.0, 0.01], ['#people', 600, 1500, 1.35, 0.7]]);
+    cam(s, [[0, 540, 1200, 1.0, 0], [0.3, 640, 1050, 1.25, 0.8], ['#rule', 540, 1200, 1.1, 0.3], ['#follow', 540, 1200, 1.18, 0.3], ['#rivers', 600, 900, 1.0, 0.01], ['#people', 560, 1550, 1.35, 0.7]]);
     ground(s, 1690, { out: rv, color: ['#7A6A3C', '#4E4326'] });
     person(s, 'father', 730, { out: rv, h: 760 });
     girl(s, { x: 400, out: rv, k: 0.66, heads: [['glasses', -1, 999]] });
@@ -198,8 +199,8 @@ export default {
     // the river through the canopy
     skyLayer(s, 'assets/bg-canopy.png', { at: rv, zoom0: 1.0, zoom1: 1.0, drift: 0 });
     glowRoute(s, CANOPY_RIVER, { at: rv, dur: 1.4, color: BLUE, width: 12, glow: 34 });
-    piece(s, 'hut', { x: 640, y: 1560, h: 260, at: pe });
-    glowPin(s, 600, 1700, pe + 0.2, { label: 'people', labelDx: 40, color: GOLD });
+    piece(s, 'hut', { x: 680, y: 1560, h: 300, at: pe });
+    glowPin(s, 500, 1690, pe + 0.2, { label: 'people', labelDx: 40, color: GOLD });
     sfx(s, 'sparkle', 0.3, 0.35); sfx(s, 'paper_slap', '#rule', 0.4); sfx(s, 'paper_slap', '#follow', 0.4); sfx(s, 'splash', '#rivers', 0.4); sfx(s, 'pop', '#people', 0.45);
     vignette(s); subs(s); pageFrame(s);
   },
@@ -208,7 +209,6 @@ export default {
     const sw = s.time('#sweets'), wd = s.time('#wound'), vu = s.time('#vultures');
     skyLayer(s, 'assets/bg-jungle.png', { zoom0: 1.1, zoom1: 1.22, dur: 9 });
     cam(s, [[0, 540, 1200, 1.0, 0], [0.3, 540, 1250, 1.12, 0.6], ['#sweets', 400, 1250, 1.35, 0.4], ['#wound', 540, 1150, 1.25, 0.3], ['#vultures', 540, 900, 1.0, 0.6]]);
-    loopStrip(s, P.props.leaves, { y: 1560, w: 1700, speed: 60, opacity: 0.9 });
     girl(s, { x: 520, walk: 1, heads: [['hurt', -1, 999]], arms: (t) => ({ l: 10 + Math.sin(t * 6) * 14, r: -10 + Math.sin(t * 6) * 14 }) });
     river(s);
     counter(s, { from: 1, to: 9, pre: 'DAY ', x: 540, y: 560, at: 0.2, out: sw, dur: 2.0, size: 120 });
@@ -229,22 +229,22 @@ export default {
     skyLayer(s, 'assets/bg-jungle.png', { out: wt, zoom0: 1.12, zoom1: 1.2 });
     cam(s, [[0, 540, 1300, 1.0, 0], [0.2, 700, 1650, 1.3, 0.6], ['#hut', 640, 1250, 1.1, 0.4], ['#petrol', 420, 1300, 1.35, 0.4], ['#waits', 540, 1250, 1.05, 0.01], ['#voices', 700, 1250, 1.15, 0.4], ['#found', 540, 1200, 1.3, 0.4]]);
     ground(s, 1690, { out: wt });
-    piece(s, 'hut', { x: 760, y: 1480, h: 470, at: hu, out: wt });
-    girl(s, { x: 360, out: wt, heads: [['hurt', -1, 999]], arms: (t) => (t > pt ? { l: 40, r: -70 } : null) });
-    piece(s, 'petrol', { x: 470, y: 1300, h: 180, at: pt, out: wt, rotate: s.t > pt + 0.3 ? 60 : 0 });
+    piece(s, 'hut', { x: 790, y: 1560, h: 520, at: hu, out: wt });
+    girl(s, { x: 440, out: wt, heads: [['hurt', -1, 999]], arms: (t) => (t > pt ? { l: 40, r: -70 } : null) });
+    piece(s, 'petrol', { x: 560, y: 1300, h: 180, at: pt, out: wt, rotate: s.t > pt + 0.3 ? 60 : 0 });
     river(s, { out: wt });
-    piece(s, 'boat', { x: 700 + Math.sin(s.t) * 10, y: 1840, h: 140, at: 0.05, out: wt, enter: 'none', rock: 2 });
+    piece(s, 'boat', { x: 760 + Math.sin(s.t) * 10, y: 1790, h: 120, at: 0.05, out: wt, enter: 'none', rock: 2 });
     stamp(s, 'DAY 9', { x: 540, y: 560, at: 0.1, out: pt, size: 130 });
     caption(s, 'petrol on the wound', { x: 250, y: 560, at: pt, out: wt, size: 48 });
     // night, waiting — then voices
     skyLayer(s, 'assets/bg-night.png', { at: wt, zoom0: 1.1, zoom1: 1.18 });
     fireflies(s, { at: wt });
     ground(s, 1690, { at: wt, color: ['#1E2A1A', '#0E140C'] });
-    piece(s, 'hut', { x: 760, y: 1480, h: 470, at: wt, enter: 'none' });
+    piece(s, 'hut', { x: 790, y: 1560, h: 520, at: wt, enter: 'none' });
     person(s, 'paddler', 900 - s.clamp((s.t - vo) / 0.8, 0, 1) * 120, { at: vo, h: 640 });
-    piece(s, 'waver', { x: 680, y: 1360, h: 200, at: vo + 0.4 });
+    piece(s, 'waver', { x: 660, y: 1430, h: 200, at: vo + 0.4 });
     person(s, 'kneeler', 640, { at: fd, h: 440, enter: 'pop' });
-    girl(s, { x: 330, at: wt, heads: [['hurt', -1, fd + 0.4], ['relief', fd + 0.4, 999]] });
+    girl(s, { x: 430, at: wt, heads: [['hurt', -1, fd + 0.4], ['relief', fd + 0.4, 999]] });
     rays(s, { x: 600, y: 600, at: fd, alpha: 0.18, color: '255,240,190' });
     stamp(s, 'FOUND', { x: 540, y: 560, at: fd, size: 160, color: GOLD });
     s.short.flash(fd, { color: '#FFF6D8', alpha: 0.6 });
@@ -257,13 +257,13 @@ export default {
     const PG = mp('panguana');
     skyLayer(s, 'assets/bg-jungle.png', { out: bk, zoom0: 1.15, zoom1: 1.25 });
     tint(s, 'rgba(245,233,196,0.4)', { out: bk, dur: 0.01 });
-    cam(s, [[0, 540, 1100, 1.0, 0], ['#back', PG.x, PG.y, 1.2, 0.01], [bk + 0.3, PG.x, PG.y - 40, 2.2, 1.4], ['#bio', 540, 1250, 1.1, 0.01], ['#station', 540, 1000, 1.0, 0.01], ['#protects', 540, 1150, 1.2, 1.2]]);
+    cam(s, [[0, 540, 1100, 1.0, 0], ['#back', 540, 1000, 1.0, 0.01], [bk + 0.3, PG.x, PG.y, 1.35, 1.4], ['#bio', 540, 1250, 1.1, 0.01], ['#station', 540, 1000, 1.0, 0.01], ['#protects', 540, 1150, 1.2, 1.2]]);
     titleCard(s, 'THE PART', 'NOBODY KNOWS', 'AFTER THE CRASH', { y: 620, at: 0, out: bk });
     printedMap(s, { at: bk, out: bi, labels: LABELS, seas: SEAS });
     glowPin(s, PG.x, PG.y, bk + 0.4, { label: 'Panguana', labelDx: 30, color: GOLD });
     caption(s, 'back to the jungle', { x: 280, y: 560, at: bk + 0.2, out: bi, size: 48 });
     // the biologist
-    skyLayer(s, 'assets/bg-jungle.png', { at: bi, out: stn, zoom0: 1.1, zoom1: 1.2 });
+    skyLayer(s, 'assets/bg-memory.png', { at: bi, out: stn, zoom0: 1.1, zoom1: 1.2 });
     rays(s, { x: 400, y: 300, at: bi, out: stn, alpha: 0.16, color: '220,255,200' });
     ground(s, 1690, { at: bi, out: stn });
     girl(s, { x: 420, at: bi, out: stn, heads: [['glasses', -1, 999]], arms: (t) => ({ l: 6, r: -100 + Math.sin(t * 3) * 10 }) });
