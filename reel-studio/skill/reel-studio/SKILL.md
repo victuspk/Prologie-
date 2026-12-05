@@ -65,3 +65,7 @@ Fonts: copy `reel-studio/work/poster-truce/fast/assets/fonts` or reinstall @font
 - Free ChatGPT can take ~5 min per image: run batches of at most 3–5 (background jobs stop after 30 min); gen.sh waits until ChatGPT is idle and finds the tab by URL. Always LOOK at each PNG (a slow answer can shift files by one).
 - **Viral checklist (research, Dec 2026):** pick "sounds fake but isn't" true stories, ordinary people in extraordinary situations, bizarre or dark events; hook inside 3 s; 70–85 s; OPEN ON A BIG MOVE (e.g. camera starts at zoom 2.2 on a face and pulls out by 0.7 s, title slammed in with jolt + flash): om qa flags a "flat opening" otherwise.
 - Never flip a rig with `scale: -1` (it turns it upside down); keep puppets facing front.
+
+## Image quality rule (Dec 2026)
+Cut-outs must match the rich ChatGPT look (ink outlines, watercolour shading, fabric texture, detailed faces) — never flat vector or dot eyes.
+If ChatGPT's image quota is out, use Gemini in Safari: `~/Desktop/cloude/gen_gemini.sh <prompt.txt> <out.png>`. Gemini has no memory of the style, so every prompt starts with the full STYLE block from `~/Desktop/cloude/jk/q_girl.txt` ("rich storybook illustration of paper-and-felt cut-out puppets, high detail, confident dark-brown ink outlines, watercolour-and-coloured-pencil shading … NOT flat vector, NOT simple dot eyes"). Ask for character bodies with NO head (heads are separate pieces). Backgrounds (felt sky, canopy) are fine with the lighter felt style.
