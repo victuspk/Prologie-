@@ -14,7 +14,7 @@ function man(s, { x, feet = FEET, k = 0.78, heads = [['calm', -1, 999]], arms = 
   const cy = -357.5;
   s.group({ x, y: feet + bob * k, scale: k, at, out, enter }, () => s.group({ x: 0, y: 0, rotate: rot + Math.sin(t * 6) * 3 * walk + Math.sin(s.t * 1.2 + x) * 1.2, at, out }, () => {
     s.group({ x: 2.5, y: cy - 330, rotate: Math.sin(s.t * 1.7 + x) * 3, at, out }, () => {
-      for (const [nm, from, to] of heads) img(s, G[nm], 0, -131.5, { at: from, out: to, exit: 'none' });
+      for (const [nm, from, to] of heads) img(s, G[nm], 0, -124, { at: from, out: to, exit: 'none' });
     });
     img(s, G.body, 0, cy, o);
     s.group({ x: 84.5, y: cy - 266, rotate: a.r, ...o }, () => img(s, G.ra, 17, 158.5, o));
