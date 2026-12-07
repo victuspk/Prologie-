@@ -168,6 +168,23 @@ input[type=number] { -moz-appearance: textfield; }
 .chip.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .chip.pick.on { background: var(--accent); color: #0B0B0D; border-color: var(--accent); }
 
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; flex: none; }
+.hero-sub b { color: var(--hero-ink); font-weight: 600; }
+.segbar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,0.10); gap: 2px; }
+.segbar i { display: block; height: 100%; min-width: 3px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tiles div { display: grid; gap: 2px; padding: 11px 10px; border-radius: 14px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.07); min-width: 0; align-content: start; }
+.tiles small { font-size: 11px; color: var(--hero-muted); line-height: 1.25; }
+.tiles strong { font-family: var(--font-display); font-weight: 400; font-size: 23px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tiles strong.neg { color: #F2A79E; }
+.tiles span { font-size: 11px; color: var(--hero-muted); }
+.legend-list { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.10); display: grid; gap: 7px; }
+.legend-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; font-size: 13px; }
+.legend-list .lg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+.legend-list .lg-num { text-align: right; font-weight: 600; white-space: nowrap; }
+.legend-list .lg-num span { color: var(--hero-muted); font-weight: 400; }
+.legend-list .lg-left { grid-column: 2 / 4; font-size: 11.5px; color: var(--hero-muted); }
+.legend-list .lg-left.over { color: #F2A79E; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: #F3F0EA; color: #0B0B0D; padding: 11px 18px; border-radius: 99px; font-weight: 500; font-size: 14px; z-index: 30; max-width: calc(100% - 32px); box-shadow: 0 12px 40px -10px rgba(0,0,0,0.8); }
 @media (prefers-reduced-motion: no-preference) { .bar i, .hero-meter i { transition: width .5s cubic-bezier(.2,.7,.2,1); } .view { animation: rise .35s ease both; } @keyframes rise { from { opacity: 0; transform: translateY(6px); } } }
 </style>
@@ -282,7 +299,7 @@ input[type=number] { -moz-appearance: textfield; }
     const overflow = sum(cats.filter((c) => c.type !== "saving"), (c) => Math.max(0, c.spent - c.budget));
     const bufferLeft = buffer - bufferSpent - overflow;
     const bufferToday = isCurrent ? sum(exps.filter((e) => e.cat === BUFFER && e.date === today), (e) => e.amount) : 0;
-    const bufferPerDay = isCurrent ? Math.max(0, bufferLeft + bufferToday) / daysLeft : isFuture ? buffer / dim : 0;
+    const bufferPerDay = isCurrent ? Math.max(0, bufferLeft) / daysLeft : isFuture ? buffer / dim : 0;
     // University: spread over the remaining uni days (Tue–Thu by default).
     const uniDays = plan.uniDays && plan.uniDays.length ? plan.uniDays : [2, 3, 4];
     const uniCats = cats.filter((c) => c.uni);
@@ -430,31 +447,33 @@ input[type=number] { -moz-appearance: textfield; }
     const p = plan();
     if (!p) { el.innerHTML = setupCard(); return; }
     const r = compute(p, S.expenses, S.month, new Date());
-    let heroLabel, heroBig, heroSub, meter;
-    if (r.isCurrent) {
-      heroLabel = "Safe to spend today";
-      heroBig = fmt(r.todayLeft);
-      heroSub = `${fmt(r.spentToday)} spent of today's ${fmt(r.allowance)} · ${r.daysLeft} ${r.daysLeft === 1 ? "day" : "days"} left in ${monthName(S.month).split(" ")[0]}`;
-      meter = r.allowance > 0 ? Math.min(1, r.spentToday / r.allowance) : 1;
-    } else if (r.isPast) {
-      heroLabel = r.incomeLeft >= 0 ? "Left over at month end" : "Overspent this month";
-      heroBig = fmt(r.incomeLeft);
-      heroSub = `${fmt(r.totalSpent)} spent of ${fmt(r.income)} income`;
-      meter = r.income > 0 ? Math.min(1, r.totalSpent / r.income) : 1;
-    } else {
-      heroLabel = "Daily allowance when it starts";
-      heroBig = fmt(r.allowance);
-      heroSub = `${fmt(r.flexBudget)} for day-to-day spending over ${r.dim} days`;
-      meter = 0;
-    }
-    const neg = r.isCurrent ? r.todayLeft < -0.005 : r.incomeLeft < 0;
+    const neg = r.incomeLeft < 0;
+    const colorOf = catColors(p);
+    // Top card: total left, one bar split by what each category has used, and the three daily numbers.
+    const segs = r.cats.filter((c) => c.spent > 0).map((c) => ({ name: c.name, v: c.spent, col: colorOf[c.id] }));
+    if (r.bufferSpent > 0) segs.push({ name: "Buffer", v: r.bufferSpent, col: BUFFER_COLOR });
+    const base = Math.max(r.income, r.totalSpent, 1);
+    const segHtml = segs.map((g) => `<i style="width:${((g.v / base) * 100).toFixed(2)}%;background:${g.col}" title="${esc(g.name)}: ${fmt(g.v)}"></i>`).join("");
+    const legend = r.cats.map((c) => ({ name: c.name, col: colorOf[c.id], spent: c.spent, budget: c.budget }))
+      .concat(r.buffer > 0 || r.bufferSpent > 0 ? [{ name: "Buffer", col: BUFFER_COLOR, spent: r.bufferSpent + r.overflow, budget: r.buffer }] : [])
+      .map((g) => { const left = g.budget - g.spent; return `<li><span class="dot" style="background:${g.col}"></span><span class="lg-name">${esc(g.name)}</span>
+        <span class="lg-num num">${fmt(g.spent)} <span>/ ${fmt(g.budget)}</span></span><span class="lg-left num ${left < 0 ? "over" : ""}">${left < 0 ? fmt(-left) + " over" : fmt(left) + " left"}</span></li>`; }).join("");
+    const tiles = r.isCurrent ? [
+      ["Safe to spend today", fmt(r.todayLeft), `of ${fmt(r.allowance)} today`],
+      ["Buffer per day", fmt(r.bufferPerDay), `${fmt(r.bufferLeft)} buffer left`],
+      ["University per uni day", fmt(r.perUniDay), `${r.uniLeftDates.length} uni days left`]
+    ] : r.isFuture ? [
+      ["Daily allowance", fmt(r.allowance), `over ${r.dim} days`],
+      ["Buffer per day", fmt(r.bufferPerDay), `${fmt(r.buffer)} buffer`],
+      ["University per uni day", fmt(r.perUniDay), `${r.uniLeftDates.length} uni days`]
+    ] : [["Spent", fmt(r.totalSpent), `of ${fmt(r.income)}`], ["Buffer left", fmt(r.bufferLeft), `of ${fmt(r.buffer)}`], ["Days", String(r.dim), "in the month"]];
     const order = { fixed: 0, need: 1, want: 2, saving: 3 };
     const cats = r.cats.slice().sort((a, b) => order[a.type] - order[b.type]);
     const catHtml = cats.map((c) => {
       const w = Math.min(100, Math.round(c.pct * 100));
       const showPace = (c.type === "need" || c.type === "want") && r.isCurrent;
       return `<div class="cat">
-        <div class="cat-head"><span class="cat-name">${esc(c.name)}<span class="cat-type">${TYPES[c.type]}${c.uni ? " · uni days" : ""}${c.oneOff ? " · this month only" : ""}</span></span>
+        <div class="cat-head"><span class="cat-name"><span class="dot" style="background:${colorOf[c.id]}"></span>${esc(c.name)}<span class="cat-type">${TYPES[c.type]}${c.uni ? " · uni days" : ""}${c.oneOff ? " · this month only" : ""}</span></span>
           <span style="display:flex;gap:6px;align-items:center"><span class="pill ${c.tone}">${c.status}</span>${S.readOnly ? "" : `<button class="plus" data-act="quick" data-cat="${esc(c.id)}" aria-label="Add a spend to ${esc(c.name)}">+</button>`}</span></div>
         <div class="bar ${c.tone}"><i style="width:${w}%"></i>${showPace ? `<span class="pace" style="left:${Math.round(r.frac * 100)}%" title="Where you should be today"></span>` : ""}</div>
         <div class="cat-foot num"><span>${fmt(c.spent)} of ${fmt(c.budget)}</span><span class="cat-left" style="color:${c.left < 0 ? "var(--bad)" : "var(--ink)"}">${c.left < 0 ? fmt(-c.left) + " over" : fmt(c.left) + " left"}</span></div>
@@ -462,15 +481,12 @@ input[type=number] { -moz-appearance: textfield; }
     }).join("");
     el.innerHTML = `
       <section class="hero">
-        <div class="eyebrow">${heroLabel}</div>
-        <div class="big num ${neg ? "neg" : ""}">${heroBig.replace(/ TL$/, '<span class="unit">TL</span>')}</div>
-        <div class="hero-sub num">${heroSub}</div>
-        <div class="hero-meter"><i style="width:${Math.round(meter * 100)}%"></i></div>
-        <div class="stats num">
-          <div><small>Income</small><strong>${fmt(r.income)}</strong></div>
-          <div><small>Spent</small><strong>${fmt(r.totalSpent)}</strong></div>
-          <div><small>Remaining</small><strong>${fmt(r.incomeLeft)}</strong></div>
-        </div>
+        <div class="eyebrow">${r.isPast ? (neg ? "Overspent this month" : "Left over at month end") : "Total money left"}</div>
+        <div class="big num ${neg ? "neg" : ""}">${fmtBig(r.incomeLeft)}</div>
+        <div class="hero-sub num">You had <b>${fmt(r.income)}</b> and have used <b>${fmt(r.totalSpent)}</b>${r.isCurrent ? ` · ${r.daysLeft} ${r.daysLeft === 1 ? "day" : "days"} left` : ""}</div>
+        <div class="segbar" role="img" aria-label="Money used by category">${segHtml}</div>
+        <div class="tiles num">${tiles.map((t) => `<div><small>${t[0]}</small><strong class="${t[1].startsWith("-") ? "neg" : ""}">${t[1]}</strong><span>${t[2]}</span></div>`).join("")}</div>
+        <ul class="legend-list">${legend}</ul>
       </section>
       ${bufferCard(r)}
       ${uniCard(r)}
@@ -480,6 +496,10 @@ input[type=number] { -moz-appearance: textfield; }
         <p class="muted">Tap <b>+</b> to log a spend in that category.${r.isCurrent ? " The thin line on each bar marks where you should be today." : ""}</p></section>
       ${chart(r)}`;
   }
+
+  const PALETTE = ["#E9E3D6", "#9DB4D8", "#C7A6E0", "#F0A97A", "#8FC1A3", "#7FC8C2", "#E58AA6", "#D9B77A", "#A9C97A", "#8E9CF0", "#E58A80", "#C9C2B2"];
+  const BUFFER_COLOR = "#6F6A62";
+  function catColors(p) { const m = {}; p.categories.forEach((c, i) => { m[c.id] = PALETTE[i % PALETTE.length]; }); return m; }
 
   function bufferCard(r) {
     if (r.buffer <= 0 && r.bufferSpent <= 0 && r.overflow <= 0) return "";
