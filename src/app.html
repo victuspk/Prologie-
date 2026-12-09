@@ -143,10 +143,10 @@ input[type=number] { -moz-appearance: textfield; }
 .status { font-size: 12px; color: var(--muted); text-align: center; opacity: 0.7; }
 
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: rgba(10,10,12,0.78); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.tabbar div { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr auto 1fr; align-items: center; gap: 6px; padding: 8px 0; }
-.tabbar a { text-align: center; padding: 10px 4px; font-weight: 500; font-size: 13.5px; color: var(--muted); text-decoration: none; border-radius: 99px; }
+.tabbar div { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: center; gap: 2px; padding: 8px 0; }
+.tabbar a { text-align: center; padding: 10px 2px; font-weight: 500; font-size: 13px; color: var(--muted); text-decoration: none; border-radius: 99px; }
 .tabbar a[aria-current="page"] { color: var(--ink); }
-.tabbar a.add-tab { background: var(--accent); color: #0B0B0D; padding: 11px 22px; font-weight: 600; }
+.tabbar a.add-tab { background: var(--accent); color: #0B0B0D; padding: 11px 16px; font-weight: 600; }
 .tabbar a.add-tab[aria-current="page"] { box-shadow: 0 0 0 4px rgba(233,227,214,0.12); }
 
 .plus { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 17px; font-weight: 400; line-height: 1; padding: 0; flex: none; }
@@ -223,6 +223,7 @@ details.card summary { cursor: pointer; list-style: none; }
   <main id="view-today" class="view" style="display:grid;gap:14px"></main>
   <main id="view-add" class="view" style="display:grid;gap:14px" hidden></main>
   <main id="view-todo" class="view" style="display:grid;gap:14px" hidden></main>
+  <main id="view-meals" class="view" style="display:grid;gap:14px" hidden></main>
   <main id="view-plan" class="view" style="display:grid;gap:14px" hidden></main>
   <p class="status" id="status"></p>
 </div>
@@ -231,6 +232,7 @@ details.card summary { cursor: pointer; list-style: none; }
   <a href="#today" data-tab="today">Today</a>
   <a href="#todo" data-tab="todo">To-do</a>
   <a href="#add" data-tab="add" class="add-tab">+ Spend</a>
+  <a href="#meals" data-tab="meals">Meals</a>
   <a href="#plan" data-tab="plan">Plan</a>
 </div></nav>
 <div class="toast" id="toast" hidden></div>
@@ -387,13 +389,13 @@ details.card summary { cursor: pointer; list-style: none; }
   window.__liraCompute = compute; window.__liraInsights = insights;
 
   // ---------- state + storage ----------
-  const S = { month: keyOf(new Date()), view: "today", plans: {}, expenses: [], mode: "starting", plansLoaded: false, expLoaded: false, draft: null, readOnly: false, slow: false, preCat: null, tasks: [], openTask: null };
+  const S = { month: keyOf(new Date()), view: "today", plans: {}, expenses: [], mode: "starting", plansLoaded: false, expLoaded: false, draft: null, readOnly: false, slow: false, preCat: null, tasks: [], openTask: null, meals: [], openMeal: null };
   const LS_KEY = "lira-ledger.v1";
-  let local = { months: {}, expenses: [], tasks: [] };
-  let db = null, unsubExp = null, unsubTasks = null;
+  let local = { months: {}, expenses: [], tasks: [], meals: [] };
+  let db = null, unsubExp = null, unsubTasks = null, unsubMeals = null;
   function lsRead() { try { const v = JSON.parse(localStorage.getItem(LS_KEY)); if (v && v.months) return v; } catch (e) {} return { months: {}, expenses: [] }; }
   function lsWrite() { try { localStorage.setItem(LS_KEY, JSON.stringify(local)); return true; } catch (e) { return false; } }
-  function refreshLocal() { local.tasks = local.tasks || []; S.plans = local.months; S.expenses = local.expenses.filter((e) => e.month === S.month); S.tasks = local.tasks.filter((t) => t.month === S.month); S.plansLoaded = S.expLoaded = true; }
+  function refreshLocal() { local.tasks = local.tasks || []; S.plans = local.months; S.expenses = local.expenses.filter((e) => e.month === S.month); S.tasks = local.tasks.filter((t) => t.month === S.month); local.meals = local.meals || []; S.meals = local.meals.slice(); S.plansLoaded = S.expLoaded = true; }
 
   // Daily activities: one document per task, with an optional checklist (e.g. a shopping list).
   function subscribeTasks() {
@@ -401,6 +403,23 @@ details.card summary { cursor: pointer; list-style: none; }
     unsubTasks = db.collection("tasks").where("month", "==", S.month).onSnapshot((snap) => {
       S.tasks = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); render();
     }, () => {});
+  }
+  // Meal prep: one document per batch (what, which meal, from/to dates, portions, ingredients).
+  function subscribeMeals() {
+    if (unsubMeals) return;
+    unsubMeals = db.collection("meals").onSnapshot((snap) => { S.meals = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())); render(); }, () => {});
+  }
+  async function addMeal(m) {
+    if (S.mode === "cloud") { try { await db.collection("meals").add(m); return true; } catch (e) { writeFailed(e); return false; } }
+    local.meals.push(Object.assign({ id: uid() }, m)); lsWrite(); refreshLocal(); render(); return true;
+  }
+  async function updateMeal(id, patch) {
+    if (S.mode === "cloud") { try { await db.doc("meals/" + id).update(patch); } catch (e) { writeFailed(e); } return; }
+    local.meals = local.meals.map((m) => m.id === id ? Object.assign({}, m, patch) : m); lsWrite(); refreshLocal(); render();
+  }
+  async function deleteMeal(id) {
+    if (S.mode === "cloud") { try { await db.doc("meals/" + id).delete(); } catch (e) { writeFailed(e); } return; }
+    local.meals = local.meals.filter((m) => m.id !== id); lsWrite(); refreshLocal(); render();
   }
   async function addTask(t) {
     if (S.mode === "cloud") { try { await db.collection("tasks").add(t); return true; } catch (e) { writeFailed(e); return false; } }
@@ -436,7 +455,7 @@ details.card summary { cursor: pointer; list-style: none; }
           const p = {}; snap.docs.forEach((d) => { p[d.id] = d.data(); });
           S.plans = p; S.plansLoaded = true; S.slow = false; clearTimeout(timer); render(); maybeSeed();
         }, () => { S.plansLoaded = true; S.slow = true; clearTimeout(timer); render(); });
-        subscribeExpenses(); subscribeTasks();
+        subscribeExpenses(); subscribeTasks(); subscribeMeals();
         return;
       }
     }
@@ -729,20 +748,86 @@ details.card summary { cursor: pointer; list-style: none; }
       ${earlier.length ? `<details class="card"><summary class="muted">Earlier this month (${earlier.length})</summary>${groups(earlier).reverse().map((g) => `<p class="day-sub">${dayLabel(g.date)}</p><ul class="tasks">${g.items.map(taskRow).join("")}</ul>`).join("")}</details>` : ""}`;
   }
 
+  const MEALS = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
+  const shortDay = (ds) => new Date(ds + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
+  function mealCard(m) {
+    const today = isoDate(new Date());
+    const total = daysBetween(m.from, m.to) + 1;
+    let state, tone;
+    if (today < m.from) { state = `Starts in ${daysBetween(today, m.from)} ${daysBetween(today, m.from) === 1 ? "day" : "days"}`; tone = "neutral"; }
+    else if (today > m.to) { state = "Finished"; tone = "neutral"; }
+    else { const left = daysBetween(today, m.to); state = left === 0 ? "Last day today" : `${left + 1} days left`; tone = left === 0 ? "warn" : "good"; }
+    const pct = today < m.from ? 0 : today > m.to ? 100 : Math.round(((daysBetween(m.from, today) + 0.5) / total) * 100);
+    const open = S.openMeal === m.id, ing = m.ingredients || [];
+    return `<li class="meal ${m.prepped ? "is-done" : ""}">
+      <div class="task-row">
+        <button class="tick" data-act="m-done" data-id="${esc(m.id)}" aria-label="${m.prepped ? "Mark not cooked" : "Mark cooked"}" aria-pressed="${m.prepped ? "true" : "false"}">${m.prepped ? "✓" : ""}</button>
+        <button class="task-main" data-act="m-open" data-id="${esc(m.id)}" aria-expanded="${open}">
+          <span class="task-title">${esc(m.title)}</span>
+          <span class="task-meta"><span>${shortDay(m.from)} → ${shortDay(m.to)}</span>${m.portions ? `<span>· ${esc(m.portions)}</span>` : ""}<span class="chev">${open ? "▴" : "▾"}</span></span>
+        </button>
+        <span class="pill ${tone}">${state}</span>
+      </div>
+      <div class="bar ${tone === "warn" ? "warn" : "good"}" style="margin:0 0 12px 40px"><i style="width:${pct}%"></i></div>
+      ${open ? `<div class="task-detail">
+        ${ing.length ? `<ul class="shop">${ing.map((x) => `<li><span class="shop-item" style="cursor:default"><span class="dot" style="background:var(--accent-2);margin:0"></span><span class="shop-txt"><span class="shop-name">${esc(x)}</span></span></span></li>`).join("")}</ul>` : ""}
+        ${m.steps ? `<p class="muted" style="color:#D9D5CD">${esc(m.steps)}</p>` : ""}
+        ${m.note ? `<p class="task-note" style="background:var(--warn-bg);color:var(--warn)">${esc(m.note)}</p>` : ""}
+        <div class="btns"><button class="del" data-act="m-del" data-id="${esc(m.id)}">Delete</button></div>
+      </div>` : ""}
+    </li>`;
+  }
+  function renderMeals() {
+    const el = $("view-meals");
+    const today = isoDate(new Date());
+    const meals = S.meals.slice().sort((a, b) => (a.from + (a.order || 0)).localeCompare(b.from + (b.order || 0)));
+    const now = meals.filter((m) => m.from <= today && m.to >= today);
+    const weeks = [...new Set(meals.map((m) => m.week || 1))].sort((a, b) => a - b);
+    const coverage = ["breakfast", "lunch", "dinner"].map((k) => {
+      const until = meals.filter((m) => m.meal === k && m.to >= today).map((m) => m.to).sort().pop();
+      return `<div><small>${MEALS[k]}</small><strong>${until ? shortDay(until).replace(/^\w+ /, "") : "—"}</strong><span>${until ? "covered until" : "nothing planned"}</span></div>`;
+    }).join("");
+    const tm = new Date(); tm.setDate(tm.getDate() + 1);
+    el.innerHTML = `
+      <section class="hero" style="gap:14px">
+        <div class="eyebrow">Meal prep</div>
+        <div class="hero-sub" style="color:var(--hero-ink);font-size:15px">${now.length ? `Eating now: ${now.map((m) => esc(m.title)).join(" · ")}` : "Cook once, eat for days. Each batch shows how long it lasts."}</div>
+        <div class="tiles num">${coverage}</div>
+      </section>
+      ${weeks.length ? weeks.map((w) => `<section class="card"><h2>Week ${w}</h2>${["breakfast", "lunch", "dinner", "snack"].map((k) => { const list = meals.filter((m) => (m.week || 1) === w && m.meal === k); return list.length ? `<div class="meal-group"><p class="day-sub" style="margin:4px 0 0">${MEALS[k]}</p><ul class="tasks">${list.map(mealCard).join("")}</ul></div>` : ""; }).join("")}</section>`).join("")
+        : `<section class="card"><h2>No meal prep yet</h2><p class="muted">Add what you'll cook, for which meal, and until when it lasts.</p></section>`}
+      <section class="card"><h2>Add a batch</h2>
+        <form id="mealForm">
+          <label for="m-title">What will you cook?<input id="m-title" type="text" maxlength="80" placeholder="e.g. Chicken karahi" required></label>
+          <div class="row2">
+            <label for="m-meal">Meal<select id="m-meal">${Object.keys(MEALS).map((k) => `<option value="${k}">${MEALS[k]}</option>`).join("")}</select></label>
+            <label for="m-portions">Portions<input id="m-portions" type="text" maxlength="40" placeholder="e.g. 4 portions"></label>
+          </div>
+          <div class="row2">
+            <label for="m-from">From<input id="m-from" type="date" value="${isoDate(tm)}"></label>
+            <label for="m-to">Until<input id="m-to" type="date" value="${isoDate(new Date(tm.getFullYear(), tm.getMonth(), tm.getDate() + 3))}"></label>
+          </div>
+          <label for="m-week">Week<input id="m-week" class="num" type="number" min="1" max="6" value="${weeks.length ? weeks[weeks.length - 1] : 1}"></label>
+          <button class="btn" type="submit" ${S.readOnly ? "disabled" : ""}>Add batch</button>
+        </form></section>`;
+  }
+
   function render() {
     $("monthLabel").textContent = monthName(S.month);
-    ["today", "todo", "add", "plan"].forEach((v) => { $("view-" + v).hidden = S.view !== v; });
+    ["today", "todo", "add", "meals", "plan"].forEach((v) => { $("view-" + v).hidden = S.view !== v; });
     document.querySelectorAll(".tabbar a").forEach((a) => a.setAttribute("aria-current", a.dataset.tab === S.view ? "page" : "false"));
     if (S.view === "today") renderToday();
     if (S.view === "add") renderAdd();
     if (S.view === "plan") renderPlan();
     if (S.view === "todo") renderTodo();
+    if (S.view === "meals") renderMeals();
     $("status").textContent = S.mode === "cloud" ? (S.slow ? "Offline: showing what was last loaded." : "Synced to your Claude account. Claude can read and update this budget.")
       : S.mode === "local" ? "Saved on this device only." : "Connecting…";
   }
 
   function go(view) { S.view = view; render(); window.scrollTo(0, 0); }
-  function route() { const h = location.hash.slice(1); go(["today", "todo", "add", "plan"].includes(h) ? h : "today"); }
+  function route() { const h = location.hash.slice(1); go(["today", "todo", "add", "meals", "plan"].includes(h) ? h : "today"); }
   window.addEventListener("hashchange", route);
 
   function changeMonth(d) {
@@ -770,6 +855,12 @@ details.card summary { cursor: pointer; list-style: none; }
       d.income = Math.max(0, Number(d.income) || 0);
       if (await savePlan(S.month, d)) { S.draft = null; toast("Plan saved for " + monthName(S.month)); location.hash = "today"; go("today"); }
     }
+    if (act === "m-open") { S.openMeal = S.openMeal === b.dataset.id ? null : b.dataset.id; renderMeals(); }
+    if (act === "m-done") { const m = S.meals.find((x) => x.id === b.dataset.id); if (m) await updateMeal(m.id, { prepped: !m.prepped }); }
+    if (act === "m-del") {
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Tap again to delete"; setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.textContent = "Delete"; } }, 3000); return; }
+      S.openMeal = null; await deleteMeal(b.dataset.id); toast("Deleted");
+    }
     if (act === "t-open") { S.openTask = S.openTask === b.dataset.id ? null : b.dataset.id; renderTodo(); }
     if (act === "t-done") { const t = S.tasks.find((x) => x.id === b.dataset.id); if (t) await updateTask(t.id, { done: !t.done }); }
     if (act === "t-item") { const t = S.tasks.find((x) => x.id === b.dataset.id); if (t) { const list = t.list.map((x, i) => i === Number(b.dataset.i) ? Object.assign({}, x, { done: !x.done }) : x); await updateTask(t.id, { list }); } }
@@ -792,6 +883,16 @@ details.card summary { cursor: pointer; list-style: none; }
     const diff = (Number(S.draft.income) || 0) - allocated;
     const box = $("allocBox");
     if (box) { box.className = "alloc num " + (diff >= 0 ? "good" : "bad"); box.innerHTML = allocText(allocated, diff); }
+  });
+
+  document.addEventListener("submit", async (ev) => {
+    if (ev.target.id !== "mealForm") return;
+    ev.preventDefault();
+    const title = $("m-title").value.trim(); if (!title) return;
+    let from = $("m-from").value || isoDate(new Date()), to = $("m-to").value || from;
+    if (to < from) { const x = to; to = from; from = x; }
+    const m = { title, meal: $("m-meal").value, from, to, portions: $("m-portions").value.trim(), week: Number($("m-week").value) || 1, prepped: false, order: Date.now() % 1000, at: new Date().toISOString() };
+    if (await addMeal(m)) toast("Added to meal prep");
   });
 
   document.addEventListener("submit", async (ev) => {
